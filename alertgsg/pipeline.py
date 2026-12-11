@@ -20,7 +20,7 @@ from .grid import Grid
 from .hmm import AlertHMM, Prediction, neighbour_weights
 from .preprocess import Observations, add_reliability, assign, build_observations, completeness_vector, observations_at
 from .simulator import SimResult
-from .stackelberg import CoverageResult, minimax_coverage, sample_patrol
+from .stackelberg import CoverageResult, coverage_lp, sample_patrol
 
 
 @dataclass
@@ -120,9 +120,9 @@ class AlertGSG:
         obs = self.observations(week)
         return self.hmm.predict(obs, self.completeness(week))
 
-    def plan(self, week: int, rng: np.random.Generator | None = None) -> PlanOutput:
+    def plan(self, week: int, rng: np.random.Generator | None = None, allowed: np.ndarray | None = None) -> PlanOutput:
         rng = rng or np.random.default_rng(week)
         pred = self.predict(week)
-        cov = minimax_coverage(pred.risk, self.pcfg.budget_k, self.pcfg.penalty_ratio)
+        cov = coverage_lp(pred.risk, self.pcfg.budget_k, self.pcfg.penalty_ratio, self.pcfg.strategic_weight, allowed)
         patrol = sample_patrol(cov.x, rng)
         return PlanOutput(week, pred, cov, patrol, self.observations(week))

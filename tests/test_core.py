@@ -43,9 +43,10 @@ def test_grid_roundtrip():
 def test_neighbor_matrix():
     g = Grid.from_config(SMALL_GRID)
     a = g.neighbor_matrix(1)
-    assert a.sum(1)[0] == 3  # corner
-    assert a.sum(1)[g.n_cols + 1] == 8  # interior
-    assert np.allclose(a, a.T)
+    deg = np.asarray(a.sum(1)).ravel()
+    assert deg[0] == 3  # corner
+    assert deg[g.n_cols + 1] == 8  # interior
+    assert (a != a.T).nnz == 0
 
 
 # ----------------------------------------------------------------- simulator

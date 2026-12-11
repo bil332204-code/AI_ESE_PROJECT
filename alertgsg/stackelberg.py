@@ -12,10 +12,11 @@ Payoffs come from the HMM belief:
     R_i  offender reward if cell i is unpatrolled = predicted activity risk
     P_i  offender penalty if caught               = penalty_ratio * R_i
 
-Two solvers:
-* ``minimax_coverage``: zero-sum game. The defender minimises the offender's
-  best expected utility (one LP). In zero-sum games this equals the Strong
-  Stackelberg Equilibrium.
+Solvers:
+* ``coverage_lp`` / ``minimax_coverage``: zero-sum game. The defender
+  minimises the offender's best expected utility (one LP). In zero-sum games
+  this equals the Strong Stackelberg Equilibrium. ``coverage_lp`` also has a
+  mixed-population mode (some offenders stay, some adapt) and reachability.
 * ``sse_multiple_lps``: general-sum game (defender values forest damage
   differently from offender gain), solved with the multiple-LPs method
   (Conitzer & Sandholm, 2006) over the top-M candidate cells.
@@ -42,54 +43,82 @@ class CoverageResult:
     status: str = "optimal"
 
 
-def minimax_coverage(reward: np.ndarray, budget: float, penalty_ratio: float = 0.5, max_targets: int = 300) -> CoverageResult:
-    """Zero-sum Stackelberg/minimax coverage via one LP.
+def coverage_lp(
+    reward: np.ndarray,
+    budget: float,
+    penalty_ratio: float = 0.5,
+    strategic_weight: float | None = None,
+    allowed: np.ndarray | None = None,
+    max_targets: int = 400,
+) -> CoverageResult:
+    """Stackelberg coverage LP.
 
-    min v  s.t.  (1 - x_i) R_i - x_i P_i <= v   for every candidate cell i
-                 sum x <= K,  0 <= x_i <= 1
+    Offender utility at cell i:  U_i(x) = (1 - x_i) R_i - x_i P_i,  P_i = rho R_i.
+    v = the best utility any *adaptive* offender can still get (its best response).
 
-    Only the ``max_targets`` riskiest cells are given LP variables; the rest
-    have such low reward that the offender's best response never lies there
-    (checked after solving).
+    * strategic_weight = None  -> pure zero-sum Stackelberg (minimax):
+          min  v
+    * strategic_weight = lam   -> mixed population of offenders:
+          max  sum_i R_i x_i  -  lam * v
+      The first term is activity intercepted from offenders who stay where
+      they are; the second penalises what adaptive offenders can still gain
+      by displacing to the best unprotected cell. lam = 0 gives greedy top-K,
+      lam -> infinity gives minimax. Still a single LP.
+
+    subject to  v >= U_i(x) for all candidate cells,  v >= R_j for cells that
+    cannot be covered,  sum x <= K,  0 <= x <= 1, and x_i = 0 where
+    ``allowed`` is False (cells no ranger team can reach this week).
     """
     R = np.maximum(np.asarray(reward, dtype=float), 0.0)
     N = len(R)
-    K = float(min(budget, N))
-    order = np.argsort(-R, kind="stable")
-    m = int(min(max(max_targets, int(np.ceil(K)) + 1), N))
+    ok = np.ones(N, dtype=bool) if allowed is None else np.asarray(allowed, dtype=bool)
+    K = float(min(budget, ok.sum()))
+    order = np.argsort(-np.where(ok, R, -1.0), kind="stable")
+    m = int(min(max(max_targets, int(np.ceil(K)) + 1), ok.sum()))
     cand = order[:m]
+    others = np.setdiff1d(np.arange(N), cand)
+    v_floor = float(R[others].max()) if len(others) else 0.0  # uncovered cells
     Rc = R[cand]
     Pc = penalty_ratio * Rc
 
-    # variables: x_1..x_m, v
     c = np.zeros(m + 1)
-    c[-1] = 1.0
-    # -(R+P) x_i - v <= -R_i
+    if strategic_weight is None:
+        c[-1] = 1.0
+    else:
+        c[:m] = -Rc
+        c[-1] = float(strategic_weight)
     A_ub = np.zeros((m + 1, m + 1))
     A_ub[:m, :m] = -np.diag(Rc + Pc)
     A_ub[:m, -1] = -1.0
+    A_ub[m, :m] = 1.0
     b_ub = np.concatenate([-Rc, [K]])
-    A_ub[m, :m] = 1.0  # sum x <= K
-    bounds = [(0.0, 1.0)] * m + [(None, None)]
+    bounds = [(0.0, 1.0)] * m + [(v_floor, None)]
     res = linprog(c, A_ub=A_ub, b_ub=b_ub, bounds=bounds, method="highs")
     if not res.success:
         raise RuntimeError(f"Coverage LP failed: {res.message}")
 
     x = np.zeros(N)
     x[cand] = np.clip(res.x[:m], 0.0, 1.0)
-    v = float(res.x[-1])
-    # Any unused budget (all remaining cells have reward ~0) goes greedily.
+    # Unused budget (remaining rewards ~0) is spent greedily on allowed cells.
     left = K - x.sum()
     if left > 1e-9:
         for i in order:
+            if not ok[i]:
+                continue
             add = min(1.0 - x[i], left)
             x[i] += add
             left -= add
             if left <= 1e-9:
                 break
-    outside = R[order[m:]].max() if m < N else 0.0
-    attacker = max(v, float(outside))
-    return CoverageResult(x=x, attacker_value=attacker, defender_value=-attacker)
+    ua = (1 - x) * R - x * penalty_ratio * R
+    attacker = float(ua.max()) if N else 0.0
+    return CoverageResult(x=x, attacker_value=attacker, defender_value=float((x * R).sum()))
+
+
+def minimax_coverage(reward: np.ndarray, budget: float, penalty_ratio: float = 0.5, allowed: np.ndarray | None = None) -> CoverageResult:
+    """Zero-sum Stackelberg (minimax) coverage: equals the Strong Stackelberg
+    Equilibrium in zero-sum security games."""
+    return coverage_lp(reward, budget, penalty_ratio, None, allowed)
 
 
 def sse_multiple_lps(

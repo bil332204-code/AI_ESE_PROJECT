@@ -24,9 +24,11 @@ Neighbour coupling and memory (input-output HMM)
 
 Reporting delay
     At decision time the latest weeks are incomplete because alerts are
-    published with a lag. Their emission log-likelihood is tempered by the
-    completeness c_t in (0, 1] (see preprocess.completeness): a zero in a week
-    that is only 40% published counts as weak evidence.
+    published with a lag. A publication-mixture emission handles this: with
+    probability c_t (completeness, see preprocess.completeness) a week's
+    alerts are already visible, otherwise the cell looks empty. A visible
+    alert keeps its full weight; an empty, still-incomplete week becomes weak
+    evidence. EM accounts for the hidden "published?" variable.
 
 Learning: Baum-Welch (EM) with scaled forward-backward, vectorised over cells.
 Inference: forward filtering, then a one-step prediction for the patrol week.
@@ -57,11 +59,11 @@ class Prediction:
     recent_history: np.ndarray  # (N,) 1 if cell had alerts in the history window
 
 
-def neighbour_weights(grid: Grid) -> np.ndarray:
-    """Ring weights: 1.0 for the 8 neighbours, 0.5 for the next ring."""
+def neighbour_weights(grid: Grid):
+    """Sparse ring weights: 1.0 for the 8 neighbours, 0.5 for the next ring."""
     a1 = grid.neighbor_matrix(1)
     a2 = grid.neighbor_matrix(2)
-    return a1 + 0.5 * (a2 - a1)
+    return (a1 + 0.5 * (a2 - a1)).tocsr()
 
 
 class AlertHMM:
@@ -91,7 +93,7 @@ class AlertHMM:
     def _fit_encoding(self, obs: Observations) -> None:
         self.edges_H = self._edges(obs.H, self.K)
         self.edges_L = self._edges(obs.L, self.K)
-        nbr = self.W @ obs.total
+        nbr = np.asarray(self.W @ obs.total)
         pos = nbr[nbr >= EPS_MASS]
         self.nbr_thr = float(np.median(pos)) if len(pos) else 1.0
 
@@ -105,7 +107,7 @@ class AlertHMM:
         observations up to week t-1 only. Column T is for the patrol week."""
         total = obs.total
         N, T = total.shape
-        nbr = self.W @ total  # (N, T)
+        nbr = np.asarray(self.W @ total)  # (N, T)
         nb = np.zeros((N, T + 1), dtype=int)
         if self.cfg.use_neighbors and T > 0:
             prev = nbr  # value at t-1 for column t
@@ -145,9 +147,28 @@ class AlertHMM:
         self.mu = np.linspace(0.0, 5.0, S)
 
     # ------------------------------------------------------------------ core
-    def _log_emissions(self, Hb: np.ndarray, Lb: np.ndarray, c: np.ndarray) -> np.ndarray:
+    def _log_emissions(self, Hb: np.ndarray, Lb: np.ndarray, c: np.ndarray, return_resp: bool = False):
+        """Delay-aware emission log-likelihood, (N, T, S).
+
+        Publication mixture: with probability c_t the cell's alerts for week t
+        are already published (then the usual emission applies), otherwise the
+        cell simply looks empty. So for an incomplete recent week
+            P(o | s) = c_t E(o | s)                  if any alert is visible
+            P(o | s) = c_t E(0 | s) + (1 - c_t)      if nothing is visible
+        A visible alert keeps its full evidential weight, an empty week becomes
+        weak evidence. With c_t = 1 this is the standard emission.
+        """
         ll = np.log(self.EH).T[Hb] + np.log(self.EL).T[Lb]  # (N, T, S)
-        return ll * c[None, :, None]
+        zero = ((Hb == 0) & (Lb == 0))[..., None]
+        cc = np.broadcast_to(np.clip(c, 1e-6, 1.0)[None, :, None], ll.shape)
+        pub = np.log(cc) + ll
+        empty = np.logaddexp(pub, np.log1p(-np.minimum(cc, 1 - 1e-12)))
+        out = np.where(zero, np.where(cc >= 1.0, ll, empty), pub)
+        if not return_resp:
+            return out
+        # Responsibility that an empty week was genuinely published-and-empty.
+        resp = np.where(zero, np.exp(pub - out), 1.0)
+        return out, resp
 
     def _forward(self, logB: np.ndarray, u: np.ndarray):
         N, T, S = logB.shape
@@ -191,7 +212,7 @@ class AlertHMM:
         prev = -np.inf
         self.loglik_trace = []
         for _ in range(self.cfg.em_iters):
-            logB = self._log_emissions(Hb, Lb, c)
+            logB, resp = self._log_emissions(Hb, Lb, c, return_resp=True)
             alpha, scale, B, ll = self._forward(logB, u)
             beta = self._backward(B, scale, u)
             gamma = alpha * beta
@@ -217,7 +238,7 @@ class AlertHMM:
             A = acc + prior * pooled[None]
             self.A = A / A.sum(2, keepdims=True)
 
-            wg = gamma * c[None, :, None]
+            wg = gamma * resp  # unpublished weeks carry no emission information
             EH = np.full((S, K), 0.05)
             EL = np.full((S, K), 0.05)
             for k in range(K):

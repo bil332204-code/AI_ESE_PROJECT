@@ -1,0 +1,2706 @@
+{
+ "scenario": "realistic",
+ "seeds": [
+  21,
+  22,
+  23,
+  24,
+  25,
+  26,
+  27,
+  28,
+  29,
+  30
+ ],
+ "replay": [
+  {
+   "policy": "ALERT-GSG",
+   "coverage_mean": 0.4018,
+   "coverage_std": 0.2446,
+   "precision_mean": 0.3304,
+   "precision_std": 0.1899,
+   "new_cell_coverage": 0.0,
+   "shift_week_coverage": 0.3311,
+   "brier": 0.0093,
+   "brier_skill": 0.1362,
+   "outbreak_anticipation": 0.0,
+   "response_delay_days": 28.1688,
+   "true_loss_coverage": 0.4614,
+   "true_response_delay_days": 33.0027,
+   "n_outbreaks": 54.9,
+   "coverage_mean_sd": 0.0543,
+   "coverage_std_sd": 0.0112,
+   "precision_mean_sd": 0.0406,
+   "precision_std_sd": 0.0181,
+   "new_cell_coverage_sd": 0.0,
+   "shift_week_coverage_sd": 0.072,
+   "brier_sd": 0.0003,
+   "brier_skill_sd": 0.0189,
+   "outbreak_anticipation_sd": 0.0,
+   "response_delay_days_sd": 2.5132,
+   "true_loss_coverage_sd": 0.0519,
+   "true_response_delay_days_sd": 2.1695,
+   "n_outbreaks_sd": 4.8637
+  },
+  {
+   "policy": "ALERT-GSG minimax",
+   "coverage_mean": 0.328,
+   "coverage_std": 0.1848,
+   "precision_mean": 0.2719,
+   "precision_std": 0.1431,
+   "new_cell_coverage": 0.0021,
+   "shift_week_coverage": 0.275,
+   "brier": 0.0093,
+   "brier_skill": 0.1362,
+   "outbreak_anticipation": 0.0015,
+   "response_delay_days": 27.5961,
+   "true_loss_coverage": 0.3716,
+   "true_response_delay_days": 30.6625,
+   "n_outbreaks": 54.9,
+   "coverage_mean_sd": 0.0464,
+   "coverage_std_sd": 0.0203,
+   "precision_mean_sd": 0.0367,
+   "precision_std_sd": 0.0122,
+   "new_cell_coverage_sd": 0.0029,
+   "shift_week_coverage_sd": 0.0532,
+   "brier_sd": 0.0003,
+   "brier_skill_sd": 0.0189,
+   "outbreak_anticipation_sd": 0.0024,
+   "response_delay_days_sd": 2.2841,
+   "true_loss_coverage_sd": 0.0522,
+   "true_response_delay_days_sd": 1.5236,
+   "n_outbreaks_sd": 4.8637
+  },
+  {
+   "policy": "ALERT-GSG randomised",
+   "coverage_mean": 0.392,
+   "coverage_std": 0.229,
+   "precision_mean": 0.3233,
+   "precision_std": 0.1785,
+   "new_cell_coverage": 0.0001,
+   "shift_week_coverage": 0.3262,
+   "brier": 0.0093,
+   "brier_skill": 0.1362,
+   "outbreak_anticipation": 0.0,
+   "response_delay_days": 28.1591,
+   "true_loss_coverage": 0.4507,
+   "true_response_delay_days": 32.4848,
+   "n_outbreaks": 54.9,
+   "coverage_mean_sd": 0.0527,
+   "coverage_std_sd": 0.0131,
+   "precision_mean_sd": 0.0382,
+   "precision_std_sd": 0.0155,
+   "new_cell_coverage_sd": 0.0003,
+   "shift_week_coverage_sd": 0.0695,
+   "brier_sd": 0.0003,
+   "brier_skill_sd": 0.0189,
+   "outbreak_anticipation_sd": 0.0,
+   "response_delay_days_sd": 2.2018,
+   "true_loss_coverage_sd": 0.0516,
+   "true_response_delay_days_sd": 1.9735,
+   "n_outbreaks_sd": 4.8637
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "coverage_mean": 0.1802,
+   "coverage_std": 0.1869,
+   "precision_mean": 0.1509,
+   "precision_std": 0.1305,
+   "new_cell_coverage": 0.0405,
+   "shift_week_coverage": 0.1472,
+   "brier": 0.0102,
+   "brier_skill": 0.0533,
+   "outbreak_anticipation": 0.0753,
+   "response_delay_days": 51.0619,
+   "true_loss_coverage": 0.2084,
+   "true_response_delay_days": 50.686,
+   "n_outbreaks": 54.9,
+   "coverage_mean_sd": 0.0819,
+   "coverage_std_sd": 0.0276,
+   "precision_mean_sd": 0.0632,
+   "precision_std_sd": 0.0171,
+   "new_cell_coverage_sd": 0.0203,
+   "shift_week_coverage_sd": 0.1163,
+   "brier_sd": 0.0004,
+   "brier_skill_sd": 0.0236,
+   "outbreak_anticipation_sd": 0.0349,
+   "response_delay_days_sd": 2.0546,
+   "true_loss_coverage_sd": 0.097,
+   "true_response_delay_days_sd": 2.5598,
+   "n_outbreaks_sd": 4.8637
+  },
+  {
+   "policy": "Random",
+   "coverage_mean": 0.0136,
+   "coverage_std": 0.0012,
+   "precision_mean": 0.0136,
+   "precision_std": 0.0053,
+   "new_cell_coverage": 0.0123,
+   "shift_week_coverage": 0.0134,
+   "brier": 0.0108,
+   "brier_skill": -0.0002,
+   "outbreak_anticipation": 0.0138,
+   "response_delay_days": 52.6867,
+   "true_loss_coverage": 0.0142,
+   "true_response_delay_days": 52.6439,
+   "n_outbreaks": 54.9,
+   "coverage_mean_sd": 0.0007,
+   "coverage_std_sd": 0.0005,
+   "precision_mean_sd": 0.0008,
+   "precision_std_sd": 0.0005,
+   "new_cell_coverage_sd": 0.0004,
+   "shift_week_coverage_sd": 0.0009,
+   "brier_sd": 0.0004,
+   "brier_skill_sd": 0.0001,
+   "outbreak_anticipation_sd": 0.0006,
+   "response_delay_days_sd": 0.141,
+   "true_loss_coverage_sd": 0.0011,
+   "true_response_delay_days_sd": 0.2215,
+   "n_outbreaks_sd": 4.8637
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "coverage_mean": 0.3644,
+   "coverage_std": 0.2383,
+   "precision_mean": 0.3051,
+   "precision_std": 0.1853,
+   "new_cell_coverage": 0.0002,
+   "shift_week_coverage": 0.3078,
+   "brier": 0.01,
+   "brier_skill": 0.0737,
+   "outbreak_anticipation": 0.0,
+   "response_delay_days": 26.8947,
+   "true_loss_coverage": 0.4141,
+   "true_response_delay_days": 33.0522,
+   "n_outbreaks": 54.9,
+   "coverage_mean_sd": 0.0538,
+   "coverage_std_sd": 0.0096,
+   "precision_mean_sd": 0.0359,
+   "precision_std_sd": 0.0135,
+   "new_cell_coverage_sd": 0.0006,
+   "shift_week_coverage_sd": 0.0526,
+   "brier_sd": 0.0003,
+   "brier_skill_sd": 0.0259,
+   "outbreak_anticipation_sd": 0.0,
+   "response_delay_days_sd": 1.3244,
+   "true_loss_coverage_sd": 0.0532,
+   "true_response_delay_days_sd": 1.4891,
+   "n_outbreaks_sd": 4.8637
+  },
+  {
+   "policy": "Static Stackelberg",
+   "coverage_mean": 0.1586,
+   "coverage_std": 0.1147,
+   "precision_mean": 0.1352,
+   "precision_std": 0.0883,
+   "new_cell_coverage": 0.043,
+   "shift_week_coverage": 0.1339,
+   "brier": 0.0102,
+   "brier_skill": 0.0533,
+   "outbreak_anticipation": 0.0778,
+   "response_delay_days": 46.9086,
+   "true_loss_coverage": 0.1836,
+   "true_response_delay_days": 46.1989,
+   "n_outbreaks": 54.9,
+   "coverage_mean_sd": 0.0385,
+   "coverage_std_sd": 0.0347,
+   "precision_mean_sd": 0.0317,
+   "precision_std_sd": 0.0235,
+   "new_cell_coverage_sd": 0.0132,
+   "shift_week_coverage_sd": 0.0581,
+   "brier_sd": 0.0004,
+   "brier_skill_sd": 0.0236,
+   "outbreak_anticipation_sd": 0.021,
+   "response_delay_days_sd": 2.4335,
+   "true_loss_coverage_sd": 0.0461,
+   "true_response_delay_days_sd": 4.0247,
+   "n_outbreaks_sd": 4.8637
+  }
+ ],
+ "wins_vs": {
+  "ALERT-GSG minimax": 10,
+  "ALERT-GSG randomised": 10,
+  "Hotspot (all history)": 10,
+  "Random": 10,
+  "Recent alerts (4 wk)": 10,
+  "Static Stackelberg": 10
+ },
+ "bootstrap_first_world": {
+  "Random": {
+   "mean_diff": 0.35815684865036224,
+   "ci95": [
+    0.3085818113497095,
+    0.40484263669812054
+   ],
+   "p_le_0": 0.0
+  },
+  "Hotspot (all history)": {
+   "mean_diff": 0.2516853729507757,
+   "ci95": [
+    0.199957612986894,
+    0.30267437678354
+   ],
+   "p_le_0": 0.0
+  },
+  "Recent alerts (4 wk)": {
+   "mean_diff": 0.05467389504293866,
+   "ci95": [
+    0.01668772045457058,
+    0.09274695715426509
+   ],
+   "p_le_0": 0.0015
+  },
+  "Static Stackelberg": {
+   "mean_diff": 0.2488625118879759,
+   "ci95": [
+    0.2026973170227995,
+    0.2923616649887028
+   ],
+   "p_le_0": 0.0
+  },
+  "ALERT-GSG minimax": {
+   "mean_diff": 0.06462932596732641,
+   "ci95": [
+    0.040876858673757926,
+    0.08841110904673252
+   ],
+   "p_le_0": 0.0
+  },
+  "ALERT-GSG randomised": {
+   "mean_diff": 0.009562502915329344,
+   "ci95": [
+    -0.0009210390745645758,
+    0.02109042281441046
+   ],
+   "p_le_0": 0.046
+  }
+ },
+ "calibration": {
+  "Hotspot (all history)": [
+   {
+    "pred": 0.0005216920300020613,
+    "obs": 0.002590890096113665,
+    "n": 47860
+   },
+   {
+    "pred": 0.01659165108223253,
+    "obs": 0.0143801652892562,
+    "n": 6050
+   },
+   {
+    "pred": 0.08458380729666912,
+    "obs": 0.07540874207540874,
+    "n": 5994
+   }
+  ],
+  "Recent alerts (4 wk)": [
+   {
+    "pred": 0.007128071581196581,
+    "obs": 0.011067708333333334,
+    "n": 59904
+   }
+  ],
+  "ALERT-GSG": [
+   {
+    "pred": 0.0011087915627513312,
+    "obs": 0.0005057316250842886,
+    "n": 5932
+   },
+   {
+    "pred": 0.0011315945462426163,
+    "obs": 0.0013225326500247974,
+    "n": 6049
+   },
+   {
+    "pred": 0.0013126221820748765,
+    "obs": 0.001169004676018704,
+    "n": 5988
+   },
+   {
+    "pred": 0.0015499466213961218,
+    "obs": 0.0015017520440513933,
+    "n": 5993
+   },
+   {
+    "pred": 0.001839745571134953,
+    "obs": 0.0015025041736227045,
+    "n": 5990
+   },
+   {
+    "pred": 0.0023280477783700175,
+    "obs": 0.0031719532554257096,
+    "n": 5990
+   },
+   {
+    "pred": 0.003336957468740044,
+    "obs": 0.00400600901352028,
+    "n": 5991
+   },
+   {
+    "pred": 0.005005818238985807,
+    "obs": 0.00651085141903172,
+    "n": 5990
+   },
+   {
+    "pred": 0.009693107514738291,
+    "obs": 0.013856427378964942,
+    "n": 5990
+   },
+   {
+    "pred": 0.08577671414223623,
+    "obs": 0.0771156735102654,
+    "n": 5991
+   }
+  ]
+ },
+ "weekly_first_world": [
+  {
+   "policy": "Random",
+   "week": 52,
+   "coverage": 0.01268796992481203
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 52,
+   "coverage": 0.32142857142857145
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 52,
+   "coverage": 0.5
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 52,
+   "coverage": 0.5
+  },
+  {
+   "policy": "Random",
+   "week": 53,
+   "coverage": 0.013157894736842106
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 53,
+   "coverage": 0.1875
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 53,
+   "coverage": 0.53125
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 53,
+   "coverage": 0.53125
+  },
+  {
+   "policy": "Random",
+   "week": 54,
+   "coverage": 0.013157894736842108
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 54,
+   "coverage": 0.2391304347826087
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 54,
+   "coverage": 0.2391304347826087
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 54,
+   "coverage": 0.2391304347826087
+  },
+  {
+   "policy": "Random",
+   "week": 55,
+   "coverage": 0.013157894736842105
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 55,
+   "coverage": 0.0
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 55,
+   "coverage": 0.058823529411764705
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 55,
+   "coverage": 0.058823529411764705
+  },
+  {
+   "policy": "Random",
+   "week": 56,
+   "coverage": 0.013157894736842105
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 56,
+   "coverage": 0.20833333333333334
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 56,
+   "coverage": 0.5416666666666666
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 56,
+   "coverage": 0.5416666666666666
+  },
+  {
+   "policy": "Random",
+   "week": 57,
+   "coverage": 0.013157894736842105
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 57,
+   "coverage": 0.5
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 57,
+   "coverage": 0.3333333333333333
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 57,
+   "coverage": 0.3333333333333333
+  },
+  {
+   "policy": "Random",
+   "week": 58,
+   "coverage": 0.013157894736842105
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 58,
+   "coverage": 0.08695652173913043
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 58,
+   "coverage": 0.0
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 58,
+   "coverage": 0.043478260869565216
+  },
+  {
+   "policy": "Random",
+   "week": 59,
+   "coverage": 0.013157894736842103
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 59,
+   "coverage": 0.4
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 59,
+   "coverage": 0.26666666666666666
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 59,
+   "coverage": 0.6666666666666666
+  },
+  {
+   "policy": "Random",
+   "week": 60,
+   "coverage": 0.013157894736842103
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 60,
+   "coverage": 0.3076923076923077
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 60,
+   "coverage": 0.34615384615384615
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 60,
+   "coverage": 0.3076923076923077
+  },
+  {
+   "policy": "Random",
+   "week": 61,
+   "coverage": 0.013157894736842103
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 61,
+   "coverage": 0.0
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 61,
+   "coverage": 0.13333333333333333
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 61,
+   "coverage": 0.13333333333333333
+  },
+  {
+   "policy": "Random",
+   "week": 62,
+   "coverage": 0.013157894736842105
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 62,
+   "coverage": 0.42857142857142855
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 62,
+   "coverage": 0.47619047619047616
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 62,
+   "coverage": 0.47619047619047616
+  },
+  {
+   "policy": "Random",
+   "week": 63,
+   "coverage": 0.013157894736842106
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 63,
+   "coverage": 0.3181818181818182
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 63,
+   "coverage": 0.4090909090909091
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 63,
+   "coverage": 0.4090909090909091
+  },
+  {
+   "policy": "Random",
+   "week": 64,
+   "coverage": 0.013157894736842106
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 64,
+   "coverage": 0.23333333333333334
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 64,
+   "coverage": 0.36666666666666664
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 64,
+   "coverage": 0.43333333333333335
+  },
+  {
+   "policy": "Random",
+   "week": 65,
+   "coverage": 0.013157894736842105
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 65,
+   "coverage": 0.0
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 65,
+   "coverage": 0.25
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 65,
+   "coverage": 0.359375
+  },
+  {
+   "policy": "Random",
+   "week": 66,
+   "coverage": 0.013157894736842106
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 66,
+   "coverage": 0.0
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 66,
+   "coverage": 0.2833333333333333
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 66,
+   "coverage": 0.5333333333333333
+  },
+  {
+   "policy": "Random",
+   "week": 67,
+   "coverage": 0.013157894736842106
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 67,
+   "coverage": 0.08333333333333333
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 67,
+   "coverage": 0.2222222222222222
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 67,
+   "coverage": 0.7222222222222222
+  },
+  {
+   "policy": "Random",
+   "week": 68,
+   "coverage": 0.013157894736842106
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 68,
+   "coverage": 0.030303030303030304
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 68,
+   "coverage": 0.21212121212121213
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 68,
+   "coverage": 0.6363636363636364
+  },
+  {
+   "policy": "Random",
+   "week": 69,
+   "coverage": 0.013157894736842105
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 69,
+   "coverage": 0.1323529411764706
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 69,
+   "coverage": 0.39705882352941174
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 69,
+   "coverage": 0.39705882352941174
+  },
+  {
+   "policy": "Random",
+   "week": 70,
+   "coverage": 0.013157894736842103
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 70,
+   "coverage": 0.027777777777777776
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 70,
+   "coverage": 0.6944444444444444
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 70,
+   "coverage": 0.6666666666666666
+  },
+  {
+   "policy": "Random",
+   "week": 71,
+   "coverage": 0.013157894736842105
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 71,
+   "coverage": 0.0
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 71,
+   "coverage": 0.5925925925925926
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 71,
+   "coverage": 0.8148148148148148
+  },
+  {
+   "policy": "Random",
+   "week": 72,
+   "coverage": 0.012585812356979403
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 72,
+   "coverage": 0.4782608695652174
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 72,
+   "coverage": 0.4782608695652174
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 72,
+   "coverage": 0.4782608695652174
+  },
+  {
+   "policy": "Random",
+   "week": 73,
+   "coverage": 0.013157894736842106
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 73,
+   "coverage": 0.2
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 73,
+   "coverage": 0.56
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 73,
+   "coverage": 0.56
+  },
+  {
+   "policy": "Random",
+   "week": 74,
+   "coverage": 0.013157894736842103
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 74,
+   "coverage": 0.0
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 74,
+   "coverage": 0.34615384615384615
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 74,
+   "coverage": 0.19230769230769232
+  },
+  {
+   "policy": "Random",
+   "week": 75,
+   "coverage": 0.013157894736842105
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 75,
+   "coverage": 0.15789473684210525
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 75,
+   "coverage": 0.15789473684210525
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 75,
+   "coverage": 0.15789473684210525
+  },
+  {
+   "policy": "Random",
+   "week": 76,
+   "coverage": 0.013157894736842105
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 76,
+   "coverage": 0.0
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 76,
+   "coverage": 1.0
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 76,
+   "coverage": 0.6
+  },
+  {
+   "policy": "Random",
+   "week": 77,
+   "coverage": 0.011460101867572157
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 77,
+   "coverage": 0.06451612903225806
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 77,
+   "coverage": 0.5161290322580645
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 77,
+   "coverage": 0.06451612903225806
+  },
+  {
+   "policy": "Random",
+   "week": 78,
+   "coverage": 0.013157894736842105
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 78,
+   "coverage": 0.0
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 78,
+   "coverage": 0.0
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 78,
+   "coverage": 0.0
+  },
+  {
+   "policy": "Random",
+   "week": 79,
+   "coverage": 0.011842105263157893
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 79,
+   "coverage": 0.0
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 79,
+   "coverage": 0.0
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 79,
+   "coverage": 0.0
+  },
+  {
+   "policy": "Random",
+   "week": 80,
+   "coverage": 0.013157894736842105
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 80,
+   "coverage": 0.25
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 80,
+   "coverage": 0.3333333333333333
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 80,
+   "coverage": 0.3333333333333333
+  },
+  {
+   "policy": "Random",
+   "week": 81,
+   "coverage": 0.010964912280701754
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 81,
+   "coverage": 0.2222222222222222
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 81,
+   "coverage": 0.0
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 81,
+   "coverage": 0.2222222222222222
+  },
+  {
+   "policy": "Random",
+   "week": 82,
+   "coverage": 0.013157894736842103
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 82,
+   "coverage": 0.3076923076923077
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 82,
+   "coverage": 0.3076923076923077
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 82,
+   "coverage": 0.0
+  },
+  {
+   "policy": "Random",
+   "week": 83,
+   "coverage": 0.013157894736842106
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 83,
+   "coverage": 0.32
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 83,
+   "coverage": 0.0
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 83,
+   "coverage": 0.4
+  },
+  {
+   "policy": "Random",
+   "week": 84,
+   "coverage": 0.013157894736842105
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 84,
+   "coverage": 0.05263157894736842
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 84,
+   "coverage": 0.05263157894736842
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 84,
+   "coverage": 0.10526315789473684
+  },
+  {
+   "policy": "Random",
+   "week": 85,
+   "coverage": 0.013157894736842105
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 85,
+   "coverage": 0.14285714285714285
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 85,
+   "coverage": 0.2857142857142857
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 85,
+   "coverage": 0.42857142857142855
+  },
+  {
+   "policy": "Random",
+   "week": 86,
+   "coverage": 0.013157894736842105
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 86,
+   "coverage": 0.5
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 86,
+   "coverage": 0.14285714285714285
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 86,
+   "coverage": 0.6428571428571429
+  },
+  {
+   "policy": "Random",
+   "week": 87,
+   "coverage": 0.013157894736842105
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 87,
+   "coverage": 0.2631578947368421
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 87,
+   "coverage": 0.0
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 87,
+   "coverage": 0.21052631578947367
+  },
+  {
+   "policy": "Random",
+   "week": 88,
+   "coverage": 0.013157894736842106
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 88,
+   "coverage": 0.0
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 88,
+   "coverage": 0.2
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 88,
+   "coverage": 0.0
+  },
+  {
+   "policy": "Random",
+   "week": 89,
+   "coverage": 0.013157894736842105
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 89,
+   "coverage": 0.0
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 89,
+   "coverage": 0.125
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 89,
+   "coverage": 0.05
+  },
+  {
+   "policy": "Random",
+   "week": 90,
+   "coverage": 0.013157894736842105
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 90,
+   "coverage": 0.0
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 90,
+   "coverage": 0.1875
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 90,
+   "coverage": 0.1875
+  },
+  {
+   "policy": "Random",
+   "week": 91,
+   "coverage": 0.012670565302144247
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 91,
+   "coverage": 0.0
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 91,
+   "coverage": 0.25925925925925924
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 91,
+   "coverage": 0.25925925925925924
+  },
+  {
+   "policy": "Random",
+   "week": 92,
+   "coverage": 0.013157894736842105
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 92,
+   "coverage": 0.0
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 92,
+   "coverage": 0.23809523809523808
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 92,
+   "coverage": 0.2857142857142857
+  },
+  {
+   "policy": "Random",
+   "week": 93,
+   "coverage": 0.013157894736842105
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 93,
+   "coverage": 0.0
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 93,
+   "coverage": 0.22857142857142856
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 93,
+   "coverage": 0.22857142857142856
+  },
+  {
+   "policy": "Random",
+   "week": 94,
+   "coverage": 0.013157894736842103
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 94,
+   "coverage": 0.0
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 94,
+   "coverage": 0.057692307692307696
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 94,
+   "coverage": 0.34615384615384615
+  },
+  {
+   "policy": "Random",
+   "week": 95,
+   "coverage": 0.013157894736842105
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 95,
+   "coverage": 0.07142857142857142
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 95,
+   "coverage": 0.4642857142857143
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 95,
+   "coverage": 0.5357142857142857
+  },
+  {
+   "policy": "Random",
+   "week": 96,
+   "coverage": 0.013157894736842106
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 96,
+   "coverage": 0.0
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 96,
+   "coverage": 0.4
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 96,
+   "coverage": 0.4
+  },
+  {
+   "policy": "Random",
+   "week": 97,
+   "coverage": 0.013157894736842105
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 97,
+   "coverage": 0.0
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 97,
+   "coverage": 0.18518518518518517
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 97,
+   "coverage": 0.18518518518518517
+  },
+  {
+   "policy": "Random",
+   "week": 98,
+   "coverage": 0.0125
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 98,
+   "coverage": 0.0
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 98,
+   "coverage": 0.6
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 98,
+   "coverage": 0.6
+  },
+  {
+   "policy": "Random",
+   "week": 99,
+   "coverage": 0.013157894736842103
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 99,
+   "coverage": 0.0
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 99,
+   "coverage": 0.5217391304347826
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 99,
+   "coverage": 0.5217391304347826
+  },
+  {
+   "policy": "Random",
+   "week": 100,
+   "coverage": 0.013157894736842105
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 100,
+   "coverage": 0.0
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 100,
+   "coverage": 0.3888888888888889
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 100,
+   "coverage": 0.3888888888888889
+  },
+  {
+   "policy": "Random",
+   "week": 101,
+   "coverage": 0.013157894736842105
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 101,
+   "coverage": 0.0
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 101,
+   "coverage": 0.17142857142857143
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 101,
+   "coverage": 0.8571428571428571
+  },
+  {
+   "policy": "Random",
+   "week": 102,
+   "coverage": 0.013157894736842106
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 102,
+   "coverage": 0.12
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 102,
+   "coverage": 0.72
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 102,
+   "coverage": 0.84
+  },
+  {
+   "policy": "Random",
+   "week": 103,
+   "coverage": 0.013157894736842105
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 103,
+   "coverage": 0.13043478260869565
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 103,
+   "coverage": 0.6956521739130435
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 103,
+   "coverage": 0.6521739130434783
+  },
+  {
+   "policy": "Random",
+   "week": 104,
+   "coverage": 0.013157894736842105
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 104,
+   "coverage": 0.17647058823529413
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 104,
+   "coverage": 0.47058823529411764
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 104,
+   "coverage": 0.38235294117647056
+  },
+  {
+   "policy": "Random",
+   "week": 105,
+   "coverage": 0.012280701754385965
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 105,
+   "coverage": 0.4
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 105,
+   "coverage": 0.7333333333333333
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 105,
+   "coverage": 0.7333333333333333
+  },
+  {
+   "policy": "Random",
+   "week": 106,
+   "coverage": 0.013157894736842106
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 106,
+   "coverage": 0.21951219512195122
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 106,
+   "coverage": 0.43902439024390244
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 106,
+   "coverage": 0.5365853658536586
+  },
+  {
+   "policy": "Random",
+   "week": 107,
+   "coverage": 0.013157894736842105
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 107,
+   "coverage": 0.27450980392156865
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 107,
+   "coverage": 0.3137254901960784
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 107,
+   "coverage": 0.29411764705882354
+  },
+  {
+   "policy": "Random",
+   "week": 108,
+   "coverage": 0.013157894736842105
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 108,
+   "coverage": 0.45161290322580644
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 108,
+   "coverage": 0.2903225806451613
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 108,
+   "coverage": 0.2903225806451613
+  },
+  {
+   "policy": "Random",
+   "week": 109,
+   "coverage": 0.013157894736842105
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 109,
+   "coverage": 0.4666666666666667
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 109,
+   "coverage": 0.7555555555555555
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 109,
+   "coverage": 0.6444444444444445
+  },
+  {
+   "policy": "Random",
+   "week": 110,
+   "coverage": 0.012609649122807017
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 110,
+   "coverage": 0.22916666666666666
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 110,
+   "coverage": 0.22916666666666666
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 110,
+   "coverage": 0.16666666666666666
+  },
+  {
+   "policy": "Random",
+   "week": 111,
+   "coverage": 0.013157894736842103
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 111,
+   "coverage": 0.0
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 111,
+   "coverage": 0.16326530612244897
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 111,
+   "coverage": 0.16326530612244897
+  },
+  {
+   "policy": "Random",
+   "week": 112,
+   "coverage": 0.013157894736842106
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 112,
+   "coverage": 0.2727272727272727
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 112,
+   "coverage": 0.5151515151515151
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 112,
+   "coverage": 0.5151515151515151
+  },
+  {
+   "policy": "Random",
+   "week": 113,
+   "coverage": 0.013157894736842105
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 113,
+   "coverage": 0.0
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 113,
+   "coverage": 0.16216216216216217
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 113,
+   "coverage": 0.16216216216216217
+  },
+  {
+   "policy": "Random",
+   "week": 114,
+   "coverage": 0.010889292196007259
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 114,
+   "coverage": 0.0
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 114,
+   "coverage": 0.27586206896551724
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 114,
+   "coverage": 0.27586206896551724
+  },
+  {
+   "policy": "Random",
+   "week": 115,
+   "coverage": 0.013157894736842105
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 115,
+   "coverage": 0.0
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 115,
+   "coverage": 0.5789473684210527
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 115,
+   "coverage": 0.631578947368421
+  },
+  {
+   "policy": "Random",
+   "week": 116,
+   "coverage": 0.012770897832817336
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 116,
+   "coverage": 0.0
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 116,
+   "coverage": 0.35294117647058826
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 116,
+   "coverage": 0.35294117647058826
+  },
+  {
+   "policy": "Random",
+   "week": 117,
+   "coverage": 0.013157894736842106
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 117,
+   "coverage": 0.40540540540540543
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 117,
+   "coverage": 0.24324324324324326
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 117,
+   "coverage": 0.24324324324324326
+  },
+  {
+   "policy": "Random",
+   "week": 118,
+   "coverage": 0.011933904528763768
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 118,
+   "coverage": 0.3488372093023256
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 118,
+   "coverage": 0.18604651162790697
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 118,
+   "coverage": 0.18604651162790697
+  },
+  {
+   "policy": "Random",
+   "week": 119,
+   "coverage": 0.011662679425837319
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 119,
+   "coverage": 0.022727272727272728
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 119,
+   "coverage": 0.2727272727272727
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 119,
+   "coverage": 0.022727272727272728
+  },
+  {
+   "policy": "Random",
+   "week": 120,
+   "coverage": 0.012802275960170697
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 120,
+   "coverage": 0.08108108108108109
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 120,
+   "coverage": 0.08108108108108109
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 120,
+   "coverage": 0.1891891891891892
+  },
+  {
+   "policy": "Random",
+   "week": 121,
+   "coverage": 0.012531328320802004
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 121,
+   "coverage": 0.07142857142857142
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 121,
+   "coverage": 0.2619047619047619
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 121,
+   "coverage": 0.2619047619047619
+  },
+  {
+   "policy": "Random",
+   "week": 122,
+   "coverage": 0.013157894736842105
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 122,
+   "coverage": 0.15
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 122,
+   "coverage": 0.2
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 122,
+   "coverage": 0.0
+  },
+  {
+   "policy": "Random",
+   "week": 123,
+   "coverage": 0.013157894736842105
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 123,
+   "coverage": 0.0
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 123,
+   "coverage": 0.0
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 123,
+   "coverage": 0.0
+  },
+  {
+   "policy": "Random",
+   "week": 124,
+   "coverage": 0.012746710526315787
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 124,
+   "coverage": 0.1875
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 124,
+   "coverage": 0.15625
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 124,
+   "coverage": 0.375
+  },
+  {
+   "policy": "Random",
+   "week": 125,
+   "coverage": 0.013157894736842105
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 125,
+   "coverage": 0.25
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 125,
+   "coverage": 0.0
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 125,
+   "coverage": 0.25
+  },
+  {
+   "policy": "Random",
+   "week": 126,
+   "coverage": 0.012759170653907496
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 126,
+   "coverage": 0.18181818181818182
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 126,
+   "coverage": 0.36363636363636365
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 126,
+   "coverage": 0.48484848484848486
+  },
+  {
+   "policy": "Random",
+   "week": 127,
+   "coverage": 0.013157894736842106
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 127,
+   "coverage": 0.09090909090909091
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 127,
+   "coverage": 0.11363636363636363
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 127,
+   "coverage": 0.11363636363636363
+  },
+  {
+   "policy": "Random",
+   "week": 128,
+   "coverage": 0.013157894736842103
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 128,
+   "coverage": 0.2777777777777778
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 128,
+   "coverage": 0.4444444444444444
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 128,
+   "coverage": 0.4444444444444444
+  },
+  {
+   "policy": "Random",
+   "week": 129,
+   "coverage": 0.013157894736842106
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 129,
+   "coverage": 0.0
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 129,
+   "coverage": 0.3888888888888889
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 129,
+   "coverage": 0.3888888888888889
+  },
+  {
+   "policy": "Random",
+   "week": 130,
+   "coverage": 0.012967200610221203
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 130,
+   "coverage": 0.0
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 130,
+   "coverage": 0.057971014492753624
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 130,
+   "coverage": 0.057971014492753624
+  },
+  {
+   "policy": "Random",
+   "week": 131,
+   "coverage": 0.011842105263157893
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 131,
+   "coverage": 0.0
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 131,
+   "coverage": 0.0
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 131,
+   "coverage": 0.0
+  },
+  {
+   "policy": "Random",
+   "week": 132,
+   "coverage": 0.013157894736842106
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 132,
+   "coverage": 0.1
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 132,
+   "coverage": 0.4
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 132,
+   "coverage": 0.06666666666666667
+  },
+  {
+   "policy": "Random",
+   "week": 133,
+   "coverage": 0.013157894736842103
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 133,
+   "coverage": 0.19230769230769232
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 133,
+   "coverage": 0.34615384615384615
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 133,
+   "coverage": 0.6153846153846154
+  },
+  {
+   "policy": "Random",
+   "week": 134,
+   "coverage": 0.013157894736842106
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 134,
+   "coverage": 0.0
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 134,
+   "coverage": 0.4
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 134,
+   "coverage": 0.4
+  },
+  {
+   "policy": "Random",
+   "week": 135,
+   "coverage": 0.013157894736842105
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 135,
+   "coverage": 0.0
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 135,
+   "coverage": 0.0
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 135,
+   "coverage": 0.0
+  },
+  {
+   "policy": "Random",
+   "week": 136,
+   "coverage": 0.013157894736842103
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 136,
+   "coverage": 0.0
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 136,
+   "coverage": 0.0
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 136,
+   "coverage": 0.0
+  },
+  {
+   "policy": "Random",
+   "week": 137,
+   "coverage": 0.013157894736842105
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 137,
+   "coverage": 0.0
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 137,
+   "coverage": 0.0
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 137,
+   "coverage": 1.0
+  },
+  {
+   "policy": "Random",
+   "week": 138,
+   "coverage": 0.013157894736842105
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 138,
+   "coverage": 0.0
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 138,
+   "coverage": 0.0
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 138,
+   "coverage": 0.07142857142857142
+  },
+  {
+   "policy": "Random",
+   "week": 139,
+   "coverage": 0.013157894736842105
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 139,
+   "coverage": 0.0
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 139,
+   "coverage": 0.0
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 139,
+   "coverage": 0.5294117647058824
+  },
+  {
+   "policy": "Random",
+   "week": 140,
+   "coverage": 0.013157894736842105
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 140,
+   "coverage": 0.058823529411764705
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 140,
+   "coverage": 0.6470588235294118
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 140,
+   "coverage": 0.6470588235294118
+  },
+  {
+   "policy": "Random",
+   "week": 141,
+   "coverage": 0.013157894736842106
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 141,
+   "coverage": 0.0
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 141,
+   "coverage": 0.2222222222222222
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 141,
+   "coverage": 0.6111111111111112
+  },
+  {
+   "policy": "Random",
+   "week": 142,
+   "coverage": 0.013157894736842105
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 142,
+   "coverage": 0.21052631578947367
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 142,
+   "coverage": 0.7368421052631579
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 142,
+   "coverage": 0.7368421052631579
+  },
+  {
+   "policy": "Random",
+   "week": 143,
+   "coverage": 0.01263157894736842
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 143,
+   "coverage": 0.04
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 143,
+   "coverage": 0.76
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 143,
+   "coverage": 0.72
+  },
+  {
+   "policy": "Random",
+   "week": 144,
+   "coverage": 0.013157894736842103
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 144,
+   "coverage": 0.0
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 144,
+   "coverage": 0.2777777777777778
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 144,
+   "coverage": 0.2777777777777778
+  },
+  {
+   "policy": "Random",
+   "week": 145,
+   "coverage": 0.013157894736842103
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 145,
+   "coverage": 0.0
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 145,
+   "coverage": 0.6153846153846154
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 145,
+   "coverage": 0.6153846153846154
+  },
+  {
+   "policy": "Random",
+   "week": 146,
+   "coverage": 0.013157894736842105
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 146,
+   "coverage": 0.0
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 146,
+   "coverage": 0.4117647058823529
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 146,
+   "coverage": 0.7647058823529411
+  },
+  {
+   "policy": "Random",
+   "week": 147,
+   "coverage": 0.012465373961218837
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 147,
+   "coverage": 0.2894736842105263
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 147,
+   "coverage": 0.34210526315789475
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 147,
+   "coverage": 0.4473684210526316
+  },
+  {
+   "policy": "Random",
+   "week": 148,
+   "coverage": 0.012609649122807017
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 148,
+   "coverage": 0.125
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 148,
+   "coverage": 0.5
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 148,
+   "coverage": 0.5
+  },
+  {
+   "policy": "Random",
+   "week": 149,
+   "coverage": 0.011842105263157895
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 149,
+   "coverage": 0.0
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 149,
+   "coverage": 0.0
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 149,
+   "coverage": 0.0
+  },
+  {
+   "policy": "Random",
+   "week": 150,
+   "coverage": 0.013157894736842105
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 150,
+   "coverage": 0.0
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 150,
+   "coverage": 0.5294117647058824
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 150,
+   "coverage": 0.5294117647058824
+  },
+  {
+   "policy": "Random",
+   "week": 151,
+   "coverage": 0.013157894736842106
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 151,
+   "coverage": 0.06060606060606061
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 151,
+   "coverage": 0.3333333333333333
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 151,
+   "coverage": 0.3939393939393939
+  },
+  {
+   "policy": "Random",
+   "week": 152,
+   "coverage": 0.013157894736842103
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 152,
+   "coverage": 0.0
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 152,
+   "coverage": 0.5384615384615384
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 152,
+   "coverage": 0.5384615384615384
+  },
+  {
+   "policy": "Random",
+   "week": 153,
+   "coverage": 0.013157894736842105
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 153,
+   "coverage": 0.0
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 153,
+   "coverage": 0.6666666666666666
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 153,
+   "coverage": 0.6666666666666666
+  },
+  {
+   "policy": "Random",
+   "week": 154,
+   "coverage": 0.013157894736842105
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 154,
+   "coverage": 0.0
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 154,
+   "coverage": 0.4444444444444444
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 154,
+   "coverage": 0.4444444444444444
+  },
+  {
+   "policy": "Random",
+   "week": 155,
+   "coverage": 0.013157894736842105
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "week": 155,
+   "coverage": 0.0
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "week": 155,
+   "coverage": 0.21052631578947367
+  },
+  {
+   "policy": "ALERT-GSG",
+   "week": 155,
+   "coverage": 0.3157894736842105
+  }
+ ],
+ "ablations": [
+  {
+   "variant": "ALERT-GSG",
+   "coverage": 0.4024,
+   "coverage_randomised": 0.3921,
+   "new_cell_coverage": 0.0,
+   "brier_skill": 0.1333,
+   "true_loss_coverage": 0.4658,
+   "coverage_sd": 0.0373,
+   "coverage_randomised_sd": 0.0422,
+   "new_cell_coverage_sd": 0.0,
+   "brier_skill_sd": 0.0226,
+   "true_loss_coverage_sd": 0.0402
+  },
+  {
+   "variant": "- neighbour coupling",
+   "coverage": 0.395,
+   "coverage_randomised": 0.3925,
+   "new_cell_coverage": 0.0,
+   "brier_skill": 0.1286,
+   "true_loss_coverage": 0.459,
+   "coverage_sd": 0.0356,
+   "coverage_randomised_sd": 0.0319,
+   "new_cell_coverage_sd": 0.0,
+   "brier_skill_sd": 0.0175,
+   "true_loss_coverage_sd": 0.035
+  },
+  {
+   "variant": "- history input",
+   "coverage": 0.3952,
+   "coverage_randomised": 0.3851,
+   "new_cell_coverage": 0.0,
+   "brier_skill": 0.1318,
+   "true_loss_coverage": 0.459,
+   "coverage_sd": 0.0374,
+   "coverage_randomised_sd": 0.0353,
+   "new_cell_coverage_sd": 0.0,
+   "brier_skill_sd": 0.0211,
+   "true_loss_coverage_sd": 0.0413
+  },
+  {
+   "variant": "- confidence modelling",
+   "coverage": 0.392,
+   "coverage_randomised": 0.3867,
+   "new_cell_coverage": 0.0,
+   "brier_skill": 0.0857,
+   "true_loss_coverage": 0.4639,
+   "coverage_sd": 0.0477,
+   "coverage_randomised_sd": 0.0412,
+   "new_cell_coverage_sd": 0.0,
+   "brier_skill_sd": 0.0248,
+   "true_loss_coverage_sd": 0.0583
+  },
+  {
+   "variant": "- fuzzy reliability",
+   "coverage": 0.4072,
+   "coverage_randomised": 0.3995,
+   "new_cell_coverage": 0.0,
+   "brier_skill": 0.1335,
+   "true_loss_coverage": 0.4735,
+   "coverage_sd": 0.0475,
+   "coverage_randomised_sd": 0.0455,
+   "new_cell_coverage_sd": 0.0,
+   "brier_skill_sd": 0.0165,
+   "true_loss_coverage_sd": 0.0557
+  },
+  {
+   "variant": "- delay modelling",
+   "coverage": 0.3855,
+   "coverage_randomised": 0.3852,
+   "new_cell_coverage": 0.0,
+   "brier_skill": 0.0883,
+   "true_loss_coverage": 0.4477,
+   "coverage_sd": 0.0451,
+   "coverage_randomised_sd": 0.0462,
+   "new_cell_coverage_sd": 0.0,
+   "brier_skill_sd": 0.0034,
+   "true_loss_coverage_sd": 0.0429
+  }
+ ],
+ "budget": {
+  "ALERT-GSG": {
+   "3": 0.24982003063853217,
+   "6": 0.40242778379967836,
+   "12": 0.5258525117399732,
+   "24": 0.6250861867822514
+  },
+  "Recent alerts (4 wk)": {
+   "3": 0.21462409119636494,
+   "6": 0.36028058239235966,
+   "12": 0.4908037704815264,
+   "24": 0.6133825263203461
+  },
+  "Static Stackelberg": {
+   "3": 0.07689442192642892,
+   "6": 0.1491968800125151,
+   "12": 0.28213120701656264,
+   "24": 0.516583677728604
+  },
+  "Hotspot (all history)": {
+   "3": 0.08023817596548831,
+   "6": 0.16147862730379986,
+   "12": 0.3043190785223188,
+   "24": 0.5279686490450451
+  }
+ },
+ "closed_loop": [
+  {
+   "policy": "ALERT-GSG",
+   "replicate": 0.0,
+   "true_loss_events": 780.7,
+   "loss_in_patrolled_cells": 29.4,
+   "interception_rate": 0.0377,
+   "groups_caught": 17.0,
+   "displacements": 157.4,
+   "runtime_s": 7.02,
+   "loss_reduction_vs_no_patrol": 0.3339,
+   "replicate_sd": 0.0,
+   "true_loss_events_sd": 49.0624,
+   "loss_in_patrolled_cells_sd": 4.0056,
+   "interception_rate_sd": 0.005,
+   "groups_caught_sd": 2.357,
+   "displacements_sd": 8.2219,
+   "runtime_s_sd": 0.4662,
+   "loss_reduction_vs_no_patrol_sd": 0.0617
+  },
+  {
+   "policy": "ALERT-GSG minimax",
+   "replicate": 0.0,
+   "true_loss_events": 795.1,
+   "loss_in_patrolled_cells": 33.4,
+   "interception_rate": 0.0423,
+   "groups_caught": 16.9,
+   "displacements": 155.0,
+   "runtime_s": 6.94,
+   "loss_reduction_vs_no_patrol": 0.3236,
+   "replicate_sd": 0.0,
+   "true_loss_events_sd": 106.4899,
+   "loss_in_patrolled_cells_sd": 5.8916,
+   "interception_rate_sd": 0.0072,
+   "groups_caught_sd": 2.5582,
+   "displacements_sd": 19.6977,
+   "runtime_s_sd": 0.54,
+   "loss_reduction_vs_no_patrol_sd": 0.0874
+  },
+  {
+   "policy": "ALERT-GSG randomised",
+   "replicate": 0.0,
+   "true_loss_events": 815.9,
+   "loss_in_patrolled_cells": 27.5,
+   "interception_rate": 0.0337,
+   "groups_caught": 17.1,
+   "displacements": 159.2,
+   "runtime_s": 7.25,
+   "loss_reduction_vs_no_patrol": 0.3075,
+   "replicate_sd": 0.0,
+   "true_loss_events_sd": 145.4055,
+   "loss_in_patrolled_cells_sd": 7.9617,
+   "interception_rate_sd": 0.0078,
+   "groups_caught_sd": 3.035,
+   "displacements_sd": 27.438,
+   "runtime_s_sd": 0.5968,
+   "loss_reduction_vs_no_patrol_sd": 0.1153
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "replicate": 0.0,
+   "true_loss_events": 1154.0,
+   "loss_in_patrolled_cells": 4.2,
+   "interception_rate": 0.0036,
+   "groups_caught": 2.4,
+   "displacements": 152.7,
+   "runtime_s": 4.11,
+   "loss_reduction_vs_no_patrol": 0.0124,
+   "replicate_sd": 0.0,
+   "true_loss_events_sd": 83.8371,
+   "loss_in_patrolled_cells_sd": 2.0976,
+   "interception_rate_sd": 0.0018,
+   "groups_caught_sd": 1.5055,
+   "displacements_sd": 17.1273,
+   "runtime_s_sd": 0.599,
+   "loss_reduction_vs_no_patrol_sd": 0.1347
+  },
+  {
+   "policy": "No patrol",
+   "replicate": 0.0,
+   "true_loss_events": 1181.5,
+   "loss_in_patrolled_cells": 0.0,
+   "interception_rate": 0.0,
+   "groups_caught": 0.0,
+   "displacements": 147.0,
+   "runtime_s": 0.27,
+   "loss_reduction_vs_no_patrol": 0.0,
+   "replicate_sd": 0.0,
+   "true_loss_events_sd": 132.6342,
+   "loss_in_patrolled_cells_sd": 0.0,
+   "interception_rate_sd": 0.0,
+   "groups_caught_sd": 0.0,
+   "displacements_sd": 21.0977,
+   "runtime_s_sd": 0.0675,
+   "loss_reduction_vs_no_patrol_sd": 0.0
+  },
+  {
+   "policy": "Random",
+   "replicate": 0.0,
+   "true_loss_events": 1136.0,
+   "loss_in_patrolled_cells": 4.8,
+   "interception_rate": 0.0043,
+   "groups_caught": 3.2,
+   "displacements": 150.9,
+   "runtime_s": 4.14,
+   "loss_reduction_vs_no_patrol": 0.033,
+   "replicate_sd": 0.0,
+   "true_loss_events_sd": 159.8882,
+   "loss_in_patrolled_cells_sd": 3.4577,
+   "interception_rate_sd": 0.0033,
+   "groups_caught_sd": 1.3166,
+   "displacements_sd": 28.1285,
+   "runtime_s_sd": 0.4169,
+   "loss_reduction_vs_no_patrol_sd": 0.1444
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "replicate": 0.0,
+   "true_loss_events": 775.5,
+   "loss_in_patrolled_cells": 28.2,
+   "interception_rate": 0.0361,
+   "groups_caught": 16.4,
+   "displacements": 157.1,
+   "runtime_s": 3.69,
+   "loss_reduction_vs_no_patrol": 0.3407,
+   "replicate_sd": 0.0,
+   "true_loss_events_sd": 101.4574,
+   "loss_in_patrolled_cells_sd": 8.2704,
+   "interception_rate_sd": 0.0076,
+   "groups_caught_sd": 3.0258,
+   "displacements_sd": 19.093,
+   "runtime_s_sd": 0.3071,
+   "loss_reduction_vs_no_patrol_sd": 0.083
+  },
+  {
+   "policy": "Static Stackelberg",
+   "replicate": 0.0,
+   "true_loss_events": 1117.4,
+   "loss_in_patrolled_cells": 6.4,
+   "interception_rate": 0.0058,
+   "groups_caught": 5.1,
+   "displacements": 155.6,
+   "runtime_s": 4.85,
+   "loss_reduction_vs_no_patrol": 0.0427,
+   "replicate_sd": 0.0,
+   "true_loss_events_sd": 75.9345,
+   "loss_in_patrolled_cells_sd": 2.8363,
+   "interception_rate_sd": 0.0026,
+   "groups_caught_sd": 2.1833,
+   "displacements_sd": 17.4878,
+   "runtime_s_sd": 0.4601,
+   "loss_reduction_vs_no_patrol_sd": 0.1317
+  }
+ ],
+ "closed_loop_wins_vs": {
+  "ALERT-GSG minimax": 5,
+  "ALERT-GSG randomised": 6,
+  "Hotspot (all history)": 10,
+  "Random": 10,
+  "Recent alerts (4 wk)": 3,
+  "Static Stackelberg": 10
+ }
+}

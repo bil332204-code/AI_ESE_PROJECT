@@ -6,6 +6,7 @@ import math
 from dataclasses import dataclass
 
 import numpy as np
+from scipy import sparse
 
 from .config import GridConfig
 
@@ -84,14 +85,31 @@ class Grid:
         n, e = s + self.dlat, w + self.dlon
         return [[float(s), float(w)], [float(n), float(w)], [float(n), float(e)], [float(s), float(e)]]
 
-    def neighbor_matrix(self, radius: int = 1) -> np.ndarray:
-        """Dense 0/1 adjacency (Chebyshev distance <= radius, no self loops)."""
+    def neighbor_matrix(self, radius: int = 1) -> sparse.csr_matrix:
+        """Sparse 0/1 adjacency (Chebyshev distance <= radius, no self loops).
+
+        Sparse so that real regions with >10,000 cells stay small in memory.
+        """
         r, c = np.divmod(np.arange(self.n_cells), self.n_cols)
-        dr = np.abs(r[:, None] - r[None, :])
-        dc = np.abs(c[:, None] - c[None, :])
-        adj = (np.maximum(dr, dc) <= radius).astype(float)
-        np.fill_diagonal(adj, 0.0)
-        return adj
+        rows, cols = [], []
+        for dr in range(-radius, radius + 1):
+            for dc in range(-radius, radius + 1):
+                if dr == 0 and dc == 0:
+                    continue
+                rr, cc = r + dr, c + dc
+                ok = (rr >= 0) & (rr < self.n_rows) & (cc >= 0) & (cc < self.n_cols)
+                rows.append(np.flatnonzero(ok))
+                cols.append(rr[ok] * self.n_cols + cc[ok])
+        i = np.concatenate(rows)
+        j = np.concatenate(cols)
+        return sparse.csr_matrix((np.ones(len(i)), (i, j)), shape=(self.n_cells, self.n_cells))
+
+    def cells_within(self, cell: int, radius: int) -> np.ndarray:
+        r, c = self.rc(cell)
+        rr, cc = np.divmod(np.arange(self.n_cells), self.n_cols)
+        near = (np.abs(rr - r) <= radius) & (np.abs(cc - c) <= radius)
+        near[cell] = False
+        return np.flatnonzero(near)
 
     def distance_km(self, a: int, b: int) -> float:
         ra, ca = self.rc(a)

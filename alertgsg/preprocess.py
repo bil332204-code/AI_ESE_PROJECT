@@ -79,7 +79,11 @@ def add_reliability(
     window_total = csum[c, w + 1] - csum[c, lo]
     support = np.maximum(window_total - df["count"].to_numpy(), 0)
     level = df["confidence"].map(fuzzy.CONF_LEVEL).fillna(0.0).to_numpy()
-    ff = 1.0 if forest_frac is None else forest_frac[c]
+    if "tree_cover" in df.columns and df["tree_cover"].notna().any():
+        # Pixel-level tree cover (%) from the GFW export: <=10% -> 0, >=50% -> 1.
+        ff = np.clip((df["tree_cover"].fillna(50).to_numpy(dtype=float) - 10) / 40, 0, 1)
+    else:
+        ff = 1.0 if forest_frac is None else forest_frac[c]
     df["support"] = support
     df["reliability"] = fuzzy.reliability(level, support, ff)
     return df

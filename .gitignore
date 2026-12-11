@@ -7,5 +7,8 @@ venv/
 .DS_Store
 .idea/
 .vscode/
-data/raw/
 *.zip
+# generated caches (rebuilt automatically)
+outputs/cache/
+# partial downloads of scripts/download_gfw.py (the merged CSV in data/raw is kept)
+data/raw/.*_parts/

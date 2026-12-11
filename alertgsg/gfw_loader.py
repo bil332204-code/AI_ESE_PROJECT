@@ -14,7 +14,7 @@ The loader produces the same columns the simulator produces, so everything
 downstream is identical for real and simulated data:
 
     latitude, longitude, alert_date, confidence ('low'|'high'|'highest'),
-    published_date, count
+    published_date, count, [tree_cover %]
 
 GFW exports do not contain a publication date. ``published_date`` is set to
 ``alert_date + assumed_lag_days`` (a documented modelling assumption).
@@ -72,6 +72,7 @@ def standardise_alerts(df: pd.DataFrame, assumed_lag_days: int = 7) -> pd.DataFr
     date = _find(cols, [r"^alert_date$", r"__date$", r"date"])
     conf = _find(cols, [r"^confidence$", r"__confidence$", r"conf"])
     count = _find(cols, [r"^count$", r"__count$", r"^pixels$"])
+    tree = _find(cols, [r"^tree_cover$", r"tree_cover_density.*percent", r"tree_cover", r"treecover"])
     missing = [n for n, c in [("latitude", lat), ("longitude", lon), ("date", date)] if c is None]
     if missing:
         raise ValueError(f"Could not find column(s) {missing} in alert file. Columns present: {cols}")
@@ -85,6 +86,8 @@ def standardise_alerts(df: pd.DataFrame, assumed_lag_days: int = 7) -> pd.DataFr
     )
     out["confidence"] = normalise_confidence(df[conf]) if conf else "high"
     out["count"] = pd.to_numeric(df[count], errors="coerce").fillna(1.0) if count else 1.0
+    if tree:
+        out["tree_cover"] = pd.to_numeric(df[tree], errors="coerce")
     out = out.dropna(subset=["latitude", "longitude", "alert_date"]).reset_index(drop=True)
     out["published_date"] = out["alert_date"] + pd.Timedelta(days=int(assumed_lag_days))
     return out

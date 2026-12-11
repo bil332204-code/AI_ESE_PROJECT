@@ -159,6 +159,8 @@ class SimState:
     site: np.ndarray  # (G,) cell id or -1 when idle
     cooldown: np.ndarray  # (G,) weeks until an idle group may restart
     pressure: np.ndarray  # (N,) offenders' perceived patrol pressure
+    mobile: np.ndarray | None = None  # (G,) bool: hit-and-run group
+    dwell: np.ndarray | None = None  # (G,) weeks left at the current site (mobile groups)
     week: int = 0
 
 
@@ -185,11 +187,21 @@ class ForestCrimeSim:
         self._forest_idx = np.flatnonzero(world.forest)
         r, c = world.grid.rc(np.arange(n))
         self._rows, self._cols = r, c
+        n_mobile = int(round(cfg.mobile_frac * cfg.n_groups))
         self.state = SimState(
             site=np.full(cfg.n_groups, -1, dtype=int),
             cooldown=self.rng.integers(0, 8, size=cfg.n_groups),
             pressure=np.zeros(n),
+            mobile=np.arange(cfg.n_groups) < n_mobile,
+            dwell=np.zeros(cfg.n_groups, dtype=int),
         )
+        # Recurring false-alarm cells: forest edges near non-forest.
+        if cfg.fa_hotspots > 0:
+            edge = world.forest & (self.adj1 @ (~world.forest).astype(float) > 0)
+            pool = np.flatnonzero(edge) if edge.sum() >= cfg.fa_hotspots else np.flatnonzero(world.forest)
+            self.fa_cells = self.rng.choice(pool, size=min(cfg.fa_hotspots, len(pool)), replace=False)
+        else:
+            self.fa_cells = np.array([], dtype=int)
         self.log = SimLog()
 
     # ---- offender decisions ------------------------------------------------
@@ -240,6 +252,7 @@ class ForestCrimeSim:
                     st.cooldown[g] -= 1
                 elif rng.random() < cfg.start_prob:
                     st.site[g] = self._choose(self._forest_idx)
+                    st.dwell[g] = rng.integers(cfg.mobile_dwell[0], cfg.mobile_dwell[1] + 1)
                 continue
 
             if patrol[s]:
@@ -257,6 +270,18 @@ class ForestCrimeSim:
                 continue
 
             events[s] += rng.poisson(cfg.events_per_week)
+            if st.mobile[g]:
+                st.dwell[g] -= 1
+                if st.dwell[g] <= 0:  # hit-and-run: move on before rangers react
+                    new = self._choose(self._nearby_forest(s, cfg.mobile_radius))
+                    if new >= 0:
+                        self.log.displacements.append((st.week, int(s), int(new)))
+                        st.site[g] = new
+                    st.dwell[g] = rng.integers(cfg.mobile_dwell[0], cfg.mobile_dwell[1] + 1)
+                if rng.random() < cfg.stop_prob:
+                    st.site[g] = -1
+                    st.cooldown[g] = rng.integers(2, 7)
+                continue
             u = rng.random()
             if u < cfg.stop_prob:
                 st.site[g] = -1
@@ -334,6 +359,15 @@ class ForestCrimeSim:
             date = week_start + pd.Timedelta(days=int(rng.integers(0, 7)))
             conf = "high" if rng.random() < cfg.false_alarm_high_frac else "low"
             self._emit(rows, int(cell), date, conf, 1 + rng.poisson(0.5), False)
+
+        # Recurring false-alarm cells: seasonal bursts (spring green-up and
+        # post-monsoon), several pixels, sometimes high confidence.
+        if len(self.fa_cells):
+            season = 1.0 if (60 <= week_start.dayofyear <= 150 or 250 <= week_start.dayofyear <= 320) else 0.25
+            for cell in self.fa_cells[rng.random(len(self.fa_cells)) < cfg.fa_hotspot_rate * season]:
+                date = week_start + pd.Timedelta(days=int(rng.integers(0, 7)))
+                conf = "high" if rng.random() < cfg.fa_hotspot_high_frac else "low"
+                self._emit(rows, int(cell), date, conf, 1 + rng.poisson(2.0), False)
         return rows
 
 

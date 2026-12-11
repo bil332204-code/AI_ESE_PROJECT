@@ -47,6 +47,11 @@ class SimConfig:
     cooldown_weeks: tuple[int, int] = (6, 14)
     displace_radius: int = 3  # cells; where a disturbed group moves to
 
+    # Hit-and-run ("mobile") groups: relocate nearby every few weeks.
+    mobile_frac: float = 0.0
+    mobile_dwell: tuple[int, int] = (1, 3)  # weeks at a site before moving
+    mobile_radius: int = 2
+
     # Historical (pre-system) ranger behaviour: biased to posts
     hist_patrol_k: int = 12
     n_posts: int = 3
@@ -59,6 +64,11 @@ class SimConfig:
     pixels_per_event: float = 3.0  # mean extra pixels per loss event
     false_alarm_rate: float = 0.010  # per forest cell-week
     false_alarm_high_frac: float = 0.10
+    # Recurring false-alarm cells (crop edges, landslide slopes, seasonal
+    # phenology): alerts that look like activity but are not logging.
+    fa_hotspots: int = 0
+    fa_hotspot_rate: float = 0.25  # weekly chance of an alert burst in season
+    fa_hotspot_high_frac: float = 0.35
     pub_lag_days: tuple[int, int] = (2, 14)
 
 
@@ -86,8 +96,15 @@ class ModelConfig:
 
 @dataclass
 class PlannerConfig:
-    budget_k: int = 12  # cells patrolled per week
+    budget_k: int = 6  # cells (1 km2) patrolled per week: scarce on purpose
     penalty_ratio: float = 0.5  # offender's loss when caught, relative to reward
+    # Weight of adaptive offenders in the mixed Stackelberg LP (0 = pure
+    # risk-ranked top-K, >0 = randomised Stackelberg coverage).
+    # Seeds 1-10 chose lambda=2 (small, noisy gain); seeds 11-20 (paired study,
+    # scripts/randomisation_study.py) showed randomisation significantly hurts
+    # against hit-and-run offenders, so the default is 0. Final test: seeds 21-30.
+    strategic_weight: float | None = 0.0
+    randomised_weight: float = 2.0  # used by the "ALERT-GSG randomised" variant
     horizon_weeks: int = 1
 
 
@@ -98,3 +115,24 @@ class ExperimentConfig:
     model: ModelConfig = field(default_factory=ModelConfig)
     planner: PlannerConfig = field(default_factory=PlannerConfig)
     train_weeks: int = 52
+    scenario: str = "easy"
+
+
+def scenario_config(name: str = "realistic") -> ExperimentConfig:
+    """Two simulation regimes.
+
+    easy       settled offender groups (~11 weeks per site), few false alarms,
+               short publication lag: persistence alone predicts well.
+    realistic  the conditions the proposal describes: half the groups do
+               hit-and-run logging and move every 1-3 weeks, recurring false
+               alarm cells, and 5-25 day publication lag (cloudy mountains).
+    """
+    cfg = ExperimentConfig(scenario=name)
+    if name == "easy":
+        return cfg
+    if name != "realistic":
+        raise ValueError(f"unknown scenario {name}")
+    lag = (5, 25)
+    cfg.sim = SimConfig(mobile_frac=0.5, fa_hotspots=25, false_alarm_rate=0.02, pub_lag_days=lag)
+    cfg.model = ModelConfig(pub_lag_days=lag)
+    return cfg

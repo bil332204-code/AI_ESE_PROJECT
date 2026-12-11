@@ -1,0 +1,19 @@
+{
+ "scenario": "realistic",
+ "seeds": [
+  21,
+  30
+ ],
+ "runs_per_lambda": 30,
+ "lambda0_mean": 0.37035312851121305,
+ "lambda2_mean": 0.3370401295357637,
+ "lambda2_minus_lambda0": {
+  "mean_diff": -0.03331299897544927,
+  "ci95": [
+   -0.07353772973365787,
+   0.00514940612865437
+  ],
+  "p_le_0": 0.9495
+ },
+ "lambda2_better_share": 0.43333333333333335
+}

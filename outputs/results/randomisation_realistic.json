@@ -1,0 +1,15 @@
+{
+ "scenario": "realistic",
+ "runs_per_lambda": 30,
+ "lambda0_mean": 0.3982339956356404,
+ "lambda2_mean": 0.3501928305177591,
+ "lambda2_minus_lambda0": {
+  "mean_diff": -0.04804116511788135,
+  "ci95": [
+   -0.08227278151550137,
+   -0.012787993121055722
+  ],
+  "p_le_0": 0.997
+ },
+ "lambda2_better_share": 0.3
+}
