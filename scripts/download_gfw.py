@@ -37,13 +37,13 @@ import argparse
 import csv
 import getpass
 import io
+import http.client
 import json
 import os
+import ssl
 import sys
 import time
-import urllib.error
 import urllib.parse
-import urllib.request
 from collections import defaultdict
 from datetime import date
 from pathlib import Path
@@ -60,30 +60,63 @@ TILE_DEG = 0.5
 
 
 # --------------------------------------------------------------------------- http
+# http.client is used directly (not urllib) so that the request matches the
+# documented curl examples exactly: the key header is sent as "x-api-key"
+# (urllib would rewrite it to "X-api-key"), and the 307 redirect that
+# ".../latest/query" returns (to the newest dataset version) is followed for
+# POST requests, which urllib refuses to do.
+# Note: in our tests GFW still rejected newly created keys for queries
+# ("Request is missing valid API key"); the cause is on the GFW side.
+REDIRECTS = (301, 302, 303, 307, 308)
+
+
+def _connection(host: str, port: int | None, timeout: int) -> http.client.HTTPSConnection:
+    ctx = ssl.create_default_context()
+    proxy = os.environ.get("HTTPS_PROXY") or os.environ.get("https_proxy")
+    if proxy:
+        p = urllib.parse.urlsplit(proxy if "://" in proxy else "http://" + proxy)
+        conn = http.client.HTTPSConnection(p.hostname, p.port or 8080, timeout=timeout, context=ctx)
+        conn.set_tunnel(host, port or 443)
+        return conn
+    return http.client.HTTPSConnection(host, port or 443, timeout=timeout, context=ctx)
+
+
 def _request(method: str, path: str, *, key: str | None = None, token: str | None = None,
-             json_body: dict | None = None, form: dict | None = None, timeout: int = 300) -> bytes:
+             json_body: dict | None = None, form: dict | None = None, timeout: int = 300, _hops: int = 0) -> bytes:
     url = path if path.startswith("http") else API + path
-    headers = {"User-Agent": "alert-gsg-research-client"}
+    parts = urllib.parse.urlsplit(url)
+    headers = {"user-agent": "alert-gsg-research-client", "accept": "*/*"}
     data = None
     if json_body is not None:
         data = json.dumps(json_body).encode()
-        headers["Content-Type"] = "application/json"
+        headers["content-type"] = "application/json"
     elif form is not None:
         data = urllib.parse.urlencode(form).encode()
-        headers["Content-Type"] = "application/x-www-form-urlencoded"
+        headers["content-type"] = "application/x-www-form-urlencoded"
     if key:
-        headers["x-api-key"] = key
+        headers["x-api-key"] = key  # exact lower-case header name (see note above)
     if token:
-        headers["Authorization"] = f"Bearer {token}"
-    req = urllib.request.Request(url, data=data, headers=headers, method=method)
+        headers["authorization"] = f"Bearer {token}"
+    target = parts.path + (f"?{parts.query}" if parts.query else "")
+    conn = _connection(parts.hostname, parts.port, timeout)
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
-            return resp.read()
-    except urllib.error.HTTPError as e:
-        body = e.read().decode(errors="replace")[:600]
-        if e.code in (401, 403):
-            raise AuthError(f"HTTP {e.code} from {url}\n{body}") from None
-        raise RuntimeError(f"HTTP {e.code} from {url}\n{body}") from None
+        conn.request(method, target, body=data, headers=headers)
+        resp = conn.getresponse()
+        status, body = resp.status, resp.read()
+        location = resp.getheader("Location")
+    finally:
+        conn.close()
+    if status in REDIRECTS and location and _hops < 5:
+        new_url = urllib.parse.urljoin(url, location)
+        if status == 303 or (status in (301, 302) and method == "POST"):
+            method, json_body, form = "GET", None, None
+        return _request(method, new_url, key=key, token=token, json_body=json_body, form=form, timeout=timeout, _hops=_hops + 1)
+    if status >= 400:
+        text = body.decode(errors="replace")[:600]
+        if status in (401, 403):
+            raise AuthError(f"HTTP {status} from {url}\n{text}")
+        raise RuntimeError(f"HTTP {status} from {url}\n{text}")
+    return body
 
 
 class AuthError(RuntimeError):
@@ -167,7 +200,7 @@ def _probe(key: str, dataset: str = DATASETS["dist"], date_f: str | None = None)
         return True, "a test query to the DIST-ALERT dataset succeeded"
     except AuthError as exc:
         return False, str(exc).splitlines()[-1][:300]
-    except (RuntimeError, TimeoutError, urllib.error.URLError) as exc:
+    except (RuntimeError, OSError, http.client.HTTPException) as exc:
         return True, f"key accepted, but the test query had another problem: {str(exc).splitlines()[0][:200]}"
 
 
@@ -222,7 +255,7 @@ def _fetch_window(ds, cols, tile, d0, d1, key, agg, depth=0):
         raw = _query(ds, sql, _poly(*tile), key)
     except AuthError:
         raise
-    except (RuntimeError, TimeoutError, urllib.error.URLError) as exc:
+    except (RuntimeError, OSError, http.client.HTTPException) as exc:
         if depth < 4 and (d1 - d0).days > 7:
             mid = d0 + (d1 - d0) / 2
             print(f"    request failed ({str(exc).splitlines()[0]}); splitting {d0}..{d1}")

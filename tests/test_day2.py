@@ -290,3 +290,45 @@ def test_hansen_api_scenario():
     view = c.get(f"/api/scenario/hansen-diamer/week/{w}").json()
     assert view["date"] == meta["dates"][w] and len(view["ours"]["cells"]) <= meta["K"]
     assert c.get(f"/api/scenario/hansen-diamer/routes/{w}").status_code == 400
+
+
+def test_download_http_sends_exact_header_and_follows_307(monkeypatch):
+    """The key header is sent with its documented name 'x-api-key', and the 307
+    that /latest/ returns is followed with the same POST body and key."""
+    import download_gfw as dg
+
+    sent = []
+
+    class FakeResp:
+        def __init__(self, status, body=b"", location=None):
+            self.status, self._body, self._loc = status, body, location
+
+        def read(self):
+            return self._body
+
+        def getheader(self, name):
+            return self._loc if name.lower() == "location" else None
+
+    class FakeConn:
+        def __init__(self, *a, **k):
+            pass
+
+        def request(self, method, target, body=None, headers=None):
+            sent.append((method, target, body, dict(headers)))
+
+        def getresponse(self):
+            if len(sent) == 1:
+                return FakeResp(307, location="/dataset/umd_glad_dist_alerts/v20261205/query/csv")
+            return FakeResp(200, b"latitude,longitude\n1,2\n")
+
+        def close(self):
+            pass
+
+    monkeypatch.setattr(dg, "_connection", lambda host, port, timeout: FakeConn())
+    out = dg._request("POST", "/dataset/umd_glad_dist_alerts/latest/query/csv", key="k-123", json_body={"sql": "x"})
+    assert out.startswith(b"latitude")
+    assert len(sent) == 2
+    for method, _target, body, headers in sent:
+        assert method == "POST" and json.loads(body) == {"sql": "x"}
+        assert "x-api-key" in headers and headers["x-api-key"] == "k-123"  # exact lower-case name
+    assert sent[1][1] == "/dataset/umd_glad_dist_alerts/v20261205/query/csv"
