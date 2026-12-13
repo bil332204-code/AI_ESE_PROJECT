@@ -12,6 +12,7 @@ API (JSON)
     GET  /api/scenario/{sid}/cell/{cell}?week=    plain-language explanation
     GET  /api/scenario/{sid}/routes/{week}        CSP-feasible, GA-optimised routes
     POST /api/scenario/{sid}/whatif               "what if offenders move?"
+    GET  /api/method                              fuzzy rules and configuration
     GET  /api/results                             evaluation results + figure list
 """
 
@@ -97,6 +98,8 @@ def cell(sid: str, cell: int, week: int, plan: str = Query("topk")):
 def routes(sid: str, week: int, plan: str = Query("topk")):
     sc = _scenario(sid)
     _week_guard(sc, week)
+    if sc.spec.kind == "hansen":
+        raise HTTPException(400, "Weekly ranger routes are not defined for annual forest-loss data")
     if plan not in service.PLANS:
         raise HTTPException(400, f"plan must be one of {list(service.PLANS)}")
     return service.routes_view(sc, week, plan)
@@ -114,6 +117,11 @@ def whatif(sid: str, req: WhatIf):
     sc = _scenario(sid)
     _week_guard(sc, req.week)
     return service.what_if_displacement(sc, req.week, req.horizon, req.sources, req.radius)
+
+
+@app.get("/api/method")
+def method():
+    return service.method_payload()
 
 
 @app.get("/api/results")

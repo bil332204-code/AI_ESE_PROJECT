@@ -12,3 +12,6 @@ venv/
 outputs/cache/
 # partial downloads of scripts/download_gfw.py (the merged CSV in data/raw is kept)
 data/raw/.*_parts/
+
+# large source rasters (re-download with scripts/prepare_hansen.py --download)
+data/raw/hansen/

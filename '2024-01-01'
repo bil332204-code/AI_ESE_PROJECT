@@ -1,0 +1,17 @@
+HTTP/1.1 307 Temporary Redirect
+Content-Type: application/json
+Content-Length: 0
+Connection: keep-alive
+Date: Fri, 11 Dec 2026 02:54:17 GMT
+x-amzn-Remapped-Date: Fri, 11 Dec 2026 02:54:17 GMT
+x-amzn-RequestId: 9c3cc07c-acae-4ba7-8eeb-dc213ea8ec16
+x-amzn-Remapped-Content-Length: 0
+x-amzn-Remapped-Connection: keep-alive
+x-amz-apigw-id: IMzZ-H_joAMEhlQ=
+x-amzn-Remapped-server: uvicorn
+location: /dataset/umd_glad_dist_alerts/v20261205/query/json
+X-Cache: Miss from cloudfront
+Via: 1.1 74a0c99c2ffe628b326850f417f60fca.cloudfront.net (CloudFront)
+X-Amz-Cf-Pop: DXB53-P3
+X-Amz-Cf-Id: ma2gLSO_p3hz_AETd5mo_ct9WcfA9s4rrCeMuh4tkV-mtifNSRN7xA==
+

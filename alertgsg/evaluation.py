@@ -161,7 +161,7 @@ def run_replay(
         hit = (y > 0).astype(float)
         outcomes.append(hit)
         for p in policies:
-            ctx = Context(w, obs, pred, model.hmm, K, allowed, rng, cfg.planner.penalty_ratio, strategic_weight)
+            ctx = Context(w, obs, pred, model.hmm, K, allowed, rng, cfg.planner.penalty_ratio, strategic_weight, recent_weeks=cfg.recent_window)
             x, prob = POLICIES_ALL[p](ctx)
             xs[p][:, j] = x
             probs[p].append(prob)

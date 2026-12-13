@@ -116,6 +116,7 @@ class ExperimentConfig:
     planner: PlannerConfig = field(default_factory=PlannerConfig)
     train_weeks: int = 52
     scenario: str = "easy"
+    recent_window: int = 4  # periods used by the "recent alerts" baseline
 
 
 def scenario_config(name: str = "realistic") -> ExperimentConfig:

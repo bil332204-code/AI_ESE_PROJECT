@@ -69,7 +69,7 @@ def dataset_from_gfw(
     name: str = "gfw",
 ) -> Dataset:
     start = pd.Timestamp(start) if start is not None else alerts["alert_date"].min().normalize()
-    start = start - pd.Timedelta(days=start.dayofweek)  # align to Monday
+    start = start - pd.Timedelta(days=start.day_of_week)  # align to Monday
     if n_weeks is None:
         n_weeks = int((alerts["alert_date"].max() - start).days // 7) + 1
     return Dataset(name=name, grid=grid, alerts=assign(alerts, grid, start, n_weeks), start=start, n_weeks=n_weeks, forest_frac=forest_frac)

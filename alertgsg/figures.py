@@ -28,6 +28,8 @@ POLICY_COLORS = {
     "Recent alerts (4 wk)": SERIES[1],
     "Static Stackelberg": SERIES[2],
     "Hotspot (all history)": SERIES[3],
+    "Recent loss (last 2 yrs)": SERIES[1],
+    "Hotspot (all past loss)": SERIES[3],
 }
 
 plt.rcParams.update(

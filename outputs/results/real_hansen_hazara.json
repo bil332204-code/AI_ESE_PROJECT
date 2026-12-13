@@ -1,0 +1,592 @@
+{
+ "kind": "hansen",
+ "region": "hazara",
+ "region_name": "Hazara forests (Galiyat, Siran, Kaghan), Khyber Pakhtunkhwa",
+ "data_summary": {
+  "dataset": "Hansen/UMD Global Forest Change GFC-2024-v1.12 (annual, 30 m)",
+  "cells": 11704,
+  "forest_cells": 10030,
+  "loss_pixels": 22419,
+  "loss_hectares": 2017.7,
+  "years": [
+   2001,
+   2024
+  ],
+  "train_years": [
+   2001,
+   2008
+  ],
+  "decision_years": [
+   2009,
+   2024
+  ],
+  "loss_per_year": {
+   "2001": 709,
+   "2002": 1743,
+   "2003": 1405,
+   "2004": 3599,
+   "2005": 994,
+   "2006": 4930,
+   "2007": 970,
+   "2008": 2404,
+   "2009": 649,
+   "2010": 1622,
+   "2011": 566,
+   "2012": 414,
+   "2013": 283,
+   "2014": 187,
+   "2015": 31,
+   "2016": 0,
+   "2017": 426,
+   "2018": 210,
+   "2019": 197,
+   "2020": 122,
+   "2021": 75,
+   "2022": 119,
+   "2023": 399,
+   "2024": 365
+  },
+  "cells_with_loss_per_year": {
+   "2001": 142,
+   "2002": 266,
+   "2003": 201,
+   "2004": 360,
+   "2005": 227,
+   "2006": 549,
+   "2007": 218,
+   "2008": 311,
+   "2009": 148,
+   "2010": 249,
+   "2011": 120,
+   "2012": 117,
+   "2013": 64,
+   "2014": 42,
+   "2015": 4,
+   "2016": 0,
+   "2017": 14,
+   "2018": 30,
+   "2019": 29,
+   "2020": 16,
+   "2021": 17,
+   "2022": 19,
+   "2023": 55,
+   "2024": 61
+  }
+ },
+ "K": 50,
+ "display_names": {
+  "Recent alerts (4 wk)": "Recent loss (last 2 yrs)",
+  "Hotspot (all history)": "Hotspot (all past loss)"
+ },
+ "replay": [
+  {
+   "policy": "Random",
+   "coverage_mean": 0.0043,
+   "coverage_std": 0.0,
+   "precision_mean": 0.0056,
+   "precision_std": 0.0057,
+   "new_cell_coverage": 0.0043,
+   "shift_week_coverage": 0.0043,
+   "brier": 0.0057,
+   "brier_skill": -0.0219,
+   "outbreak_anticipation": 0.0043,
+   "n_outbreaks": 48,
+   "response_delay_years": 7.8752
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "coverage_mean": 0.18,
+   "coverage_std": 0.1494,
+   "precision_mean": 0.1507,
+   "precision_std": 0.1882,
+   "new_cell_coverage": 0.0107,
+   "shift_week_coverage": 0.0943,
+   "brier": 0.0074,
+   "brier_skill": -0.3312,
+   "outbreak_anticipation": 0.0,
+   "n_outbreaks": 48,
+   "response_delay_years": 7.8125
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "coverage_mean": 0.2766,
+   "coverage_std": 0.2353,
+   "precision_mean": 0.1653,
+   "precision_std": 0.127,
+   "new_cell_coverage": 0.0,
+   "shift_week_coverage": 0.2753,
+   "brier": 0.008,
+   "brier_skill": -0.426,
+   "outbreak_anticipation": 0.0,
+   "n_outbreaks": 48,
+   "response_delay_years": 2.4583
+  },
+  {
+   "policy": "Static Stackelberg",
+   "coverage_mean": 0.1351,
+   "coverage_std": 0.1147,
+   "precision_mean": 0.1123,
+   "precision_std": 0.145,
+   "new_cell_coverage": 0.0064,
+   "shift_week_coverage": 0.1201,
+   "brier": 0.0074,
+   "brier_skill": -0.3312,
+   "outbreak_anticipation": 0.0,
+   "n_outbreaks": 48,
+   "response_delay_years": 7.3036
+  },
+  {
+   "policy": "ALERT-GSG minimax",
+   "coverage_mean": 0.1659,
+   "coverage_std": 0.1171,
+   "precision_mean": 0.1113,
+   "precision_std": 0.0885,
+   "new_cell_coverage": 0.0142,
+   "shift_week_coverage": 0.1508,
+   "brier": 0.0056,
+   "brier_skill": 0.0026,
+   "outbreak_anticipation": 0.0152,
+   "n_outbreaks": 48,
+   "response_delay_years": 4.4427
+  },
+  {
+   "policy": "ALERT-GSG randomised",
+   "coverage_mean": 0.2932,
+   "coverage_std": 0.2451,
+   "precision_mean": 0.1811,
+   "precision_std": 0.1538,
+   "new_cell_coverage": 0.0026,
+   "shift_week_coverage": 0.2753,
+   "brier": 0.0056,
+   "brier_skill": 0.0026,
+   "outbreak_anticipation": 0.0066,
+   "n_outbreaks": 48,
+   "response_delay_years": 4.1345
+  },
+  {
+   "policy": "ALERT-GSG",
+   "coverage_mean": 0.2918,
+   "coverage_std": 0.2445,
+   "precision_mean": 0.1813,
+   "precision_std": 0.1541,
+   "new_cell_coverage": 0.0023,
+   "shift_week_coverage": 0.2753,
+   "brier": 0.0056,
+   "brier_skill": 0.0026,
+   "outbreak_anticipation": 0.0208,
+   "n_outbreaks": 48,
+   "response_delay_years": 4.125
+  }
+ ],
+ "bootstrap": {
+  "Random": {
+   "mean_diff": 0.287516597505633,
+   "ci95": [
+    0.17626866420322437,
+    0.41977239419048334
+   ],
+   "p_le_0": 0.0
+  },
+  "Hotspot (all history)": {
+   "mean_diff": 0.11177826453860959,
+   "ci95": [
+    0.03546481513096971,
+    0.21320911238966916
+   ],
+   "p_le_0": 0.001
+  },
+  "Recent alerts (4 wk)": {
+   "mean_diff": 0.015139652914021676,
+   "ci95": [
+    -0.009933750499288818,
+    0.04285864335002225
+   ],
+   "p_le_0": 0.1255
+  },
+  "Static Stackelberg": {
+   "mean_diff": 0.15669830160526044,
+   "ci95": [
+    0.08712064959068523,
+    0.23700461497013195
+   ],
+   "p_le_0": 0.0
+  },
+  "ALERT-GSG minimax": {
+   "mean_diff": 0.1258455831212806,
+   "ci95": [
+    0.059723278493314796,
+    0.20243501359981425
+   ],
+   "p_le_0": 0.0
+  },
+  "ALERT-GSG randomised": {
+   "mean_diff": -0.0014280312370600753,
+   "ci95": [
+    -0.005072868072904298,
+    0.0021381484212548256
+   ],
+   "p_le_0": 0.791
+  }
+ },
+ "calibration": {
+  "Hotspot (all history)": [
+   {
+    "pred": 0.001798556900323634,
+    "obs": 0.0025357219834417355,
+    "n": 157746
+   },
+   {
+    "pred": 0.15507465709412105,
+    "obs": 0.03283933984506568,
+    "n": 17814
+   }
+  ],
+  "Recent alerts (4 wk)": [
+   {
+    "pred": 0.007367851446798815,
+    "obs": 0.005610617452722716,
+    "n": 175560
+   }
+  ],
+  "ALERT-GSG": [
+   {
+    "pred": 0.0023234801877113393,
+    "obs": 0.001608855138683313,
+    "n": 15539
+   },
+   {
+    "pred": 0.0023257015363599798,
+    "obs": 0.0002947939390366134,
+    "n": 16961
+   },
+   {
+    "pred": 0.0023375275089258145,
+    "obs": 0.00034838003284726025,
+    "n": 20093
+   },
+   {
+    "pred": 0.002377664585688751,
+    "obs": 0.0014179570075435312,
+    "n": 17631
+   },
+   {
+    "pred": 0.002463287176307614,
+    "obs": 0.0009118367812161624,
+    "n": 17547
+   },
+   {
+    "pred": 0.002649647799266537,
+    "obs": 0.0013682230203523175,
+    "n": 17541
+   },
+   {
+    "pred": 0.0033775333280315896,
+    "obs": 0.0026734926052332194,
+    "n": 17580
+   },
+   {
+    "pred": 0.006660194436389304,
+    "obs": 0.0038163590795169742,
+    "n": 17556
+   },
+   {
+    "pred": 0.01747027922350477,
+    "obs": 0.006607427660059239,
+    "n": 17556
+   },
+   {
+    "pred": 0.08642824498280302,
+    "obs": 0.037195260879471406,
+    "n": 17556
+   }
+  ]
+ },
+ "per_year": [
+  {
+   "policy": "Hotspot (all history)",
+   "year": 2009,
+   "coverage": 0.15870570107858242
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "year": 2009,
+   "coverage": 0.11248073959938366
+  },
+  {
+   "policy": "ALERT-GSG",
+   "year": 2009,
+   "coverage": 0.11710323574730354
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "year": 2010,
+   "coverage": 0.4938347718865598
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "year": 2010,
+   "coverage": 0.35080147965474723
+  },
+  {
+   "policy": "ALERT-GSG",
+   "year": 2010,
+   "coverage": 0.4254007398273736
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "year": 2011,
+   "coverage": 0.24911660777385158
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "year": 2011,
+   "coverage": 0.1519434628975265
+  },
+  {
+   "policy": "ALERT-GSG",
+   "year": 2011,
+   "coverage": 0.27385159010600707
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "year": 2012,
+   "coverage": 0.12560386473429952
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "year": 2012,
+   "coverage": 0.08454106280193237
+  },
+  {
+   "policy": "ALERT-GSG",
+   "year": 2012,
+   "coverage": 0.10386473429951691
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "year": 2013,
+   "coverage": 0.38869257950530034
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "year": 2013,
+   "coverage": 0.5017667844522968
+  },
+  {
+   "policy": "ALERT-GSG",
+   "year": 2013,
+   "coverage": 0.5512367491166078
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "year": 2014,
+   "coverage": 0.3582887700534759
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "year": 2014,
+   "coverage": 0.5026737967914439
+  },
+  {
+   "policy": "ALERT-GSG",
+   "year": 2014,
+   "coverage": 0.5721925133689839
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "year": 2015,
+   "coverage": 0.1935483870967742
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "year": 2015,
+   "coverage": 0.8709677419354839
+  },
+  {
+   "policy": "ALERT-GSG",
+   "year": 2015,
+   "coverage": 0.8709677419354839
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "year": 2017,
+   "coverage": 0.007042253521126761
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "year": 2017,
+   "coverage": 0.007042253521126761
+  },
+  {
+   "policy": "ALERT-GSG",
+   "year": 2017,
+   "coverage": 0.007042253521126761
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "year": 2018,
+   "coverage": 0.06190476190476191
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "year": 2018,
+   "coverage": 0.07142857142857142
+  },
+  {
+   "policy": "ALERT-GSG",
+   "year": 2018,
+   "coverage": 0.12857142857142856
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "year": 2019,
+   "coverage": 0.16243654822335024
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "year": 2019,
+   "coverage": 0.3604060913705584
+  },
+  {
+   "policy": "ALERT-GSG",
+   "year": 2019,
+   "coverage": 0.3350253807106599
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "year": 2020,
+   "coverage": 0.28688524590163933
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "year": 2020,
+   "coverage": 0.4918032786885246
+  },
+  {
+   "policy": "ALERT-GSG",
+   "year": 2020,
+   "coverage": 0.4918032786885246
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "year": 2021,
+   "coverage": 0.02666666666666667
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "year": 2021,
+   "coverage": 0.24
+  },
+  {
+   "policy": "ALERT-GSG",
+   "year": 2021,
+   "coverage": 0.2
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "year": 2022,
+   "coverage": 0.03361344537815126
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "year": 2022,
+   "coverage": 0.14285714285714285
+  },
+  {
+   "policy": "ALERT-GSG",
+   "year": 2022,
+   "coverage": 0.14285714285714285
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "year": 2023,
+   "coverage": 0.14285714285714285
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "year": 2023,
+   "coverage": 0.08020050125313283
+  },
+  {
+   "policy": "ALERT-GSG",
+   "year": 2023,
+   "coverage": 0.08020050125313283
+  },
+  {
+   "policy": "Hotspot (all history)",
+   "year": 2024,
+   "coverage": 0.010958904109589041
+  },
+  {
+   "policy": "Recent alerts (4 wk)",
+   "year": 2024,
+   "coverage": 0.18082191780821918
+  },
+  {
+   "policy": "ALERT-GSG",
+   "year": 2024,
+   "coverage": 0.07671232876712329
+  }
+ ],
+ "settings": {
+  "train_years": 8,
+  "history_window": 3,
+  "recent_window": 2
+ },
+ "ablations": [
+  {
+   "variant": "ALERT-GSG",
+   "coverage": 0.2918,
+   "coverage_randomised": 0.2932,
+   "new_cell_coverage": 0.0023,
+   "brier_skill": 0.0026
+  },
+  {
+   "variant": "- neighbour coupling",
+   "coverage": 0.2751,
+   "coverage_randomised": 0.2765,
+   "new_cell_coverage": 0.0,
+   "brier_skill": -0.0328
+  },
+  {
+   "variant": "- history input",
+   "coverage": 0.2976,
+   "coverage_randomised": 0.2966,
+   "new_cell_coverage": 0.0042,
+   "brier_skill": 0.0021
+  },
+  {
+   "variant": "- fuzzy reliability",
+   "coverage": 0.2847,
+   "coverage_randomised": 0.2811,
+   "new_cell_coverage": 0.0,
+   "brier_skill": -0.0051
+  }
+ ],
+ "budget": {
+  "ALERT-GSG": {
+   "10": 0.17546320197020576,
+   "25": 0.23530293257166596,
+   "50": 0.29178864125136106,
+   "100": 0.3559954143450106
+  },
+  "Recent loss (last 2 yrs)": {
+   "10": 0.18656971558437896,
+   "25": 0.24755672158144837,
+   "50": 0.2766489883373394,
+   "100": 0.3360921119062702
+  },
+  "Static Stackelberg": {
+   "10": 0.042138503603261254,
+   "25": 0.09042230538466896,
+   "50": 0.13509033964610065,
+   "100": 0.185688800365501
+  },
+  "Hotspot (all past loss)": {
+   "10": 0.04558160330704189,
+   "25": 0.10728598294164614,
+   "50": 0.1782841128409882,
+   "100": 0.2667204419512842
+  }
+ }
+}

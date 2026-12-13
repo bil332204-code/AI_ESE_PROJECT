@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ALERT-GSG · Satellite-alert patrol planner</title>
+  <meta name="description" content="Deterrence-aware forest patrol planning from free satellite deforestation alerts, without historical patrol data.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 4 8 13v17c0 15 10 26 24 30 14-4 24-15 24-30V13z' fill='%230f3a2b'/%3E%3Cpath d='M32 46c-8-5-11-12-9-20 6 1 10 5 9 12 1-9 5-15 13-17 1 10-4 20-13 25z' fill='%23d4af37'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#map" aria-label="ALERT-GSG home">
+      <svg class="emblem" viewBox="0 0 64 64" aria-hidden="true">
+        <path d="M32 4 8 13v17c0 15 10 26 24 30 14-4 24-15 24-30V13z" fill="#0f3a2b" stroke="#d4af37" stroke-width="2.5"/>
+        <path d="M32 46c-8-5-11-12-9-20 6 1 10 5 9 12 1-9 5-15 13-17 1 10-4 20-13 25z" fill="#d4af37"/>
+      </svg>
+      <span class="brand-text">
+        <span class="brand-name">ALERT-GSG</span>
+        <span class="brand-sub">Satellite-alert patrol planning for forest protection</span>
+      </span>
+    </a>
+    <nav class="tabs" role="tablist">
+      <a href="#map" class="tab" data-view="map">Command Map</a>
+      <a href="#results" class="tab" data-view="results">Results</a>
+      <a href="#method" class="tab" data-view="method">Method</a>
+      <a href="#about" class="tab" data-view="about">About</a>
+    </nav>
+    <div class="topbar-right">
+      <label class="select-wrap">
+        <span class="sr-only">Scenario</span>
+        <select id="scenario-select" aria-label="Scenario"></select>
+      </label>
+      <a class="gh" href="https://github.com/bil332204-code/AI_ESE_PROJECT" target="_blank" rel="noopener" title="Source code on GitHub">
+        <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        <span>GitHub</span>
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <!-- ============================== COMMAND MAP ============================== -->
+    <section id="view-map" class="view view-map" data-view="map">
+      <aside class="panel" aria-label="Controls">
+        <div class="card scenario-card">
+          <div class="eyebrow"><span id="scenario-kind" class="badge">Simulated</span> <span id="scenario-region">Study region</span></div>
+          <h2 id="scenario-name">Loading scenario…</h2>
+          <p id="scenario-desc" class="muted small"></p>
+        </div>
+
+        <div class="card week-card">
+          <div class="week-head">
+            <div>
+              <div class="eyebrow" id="week-eyebrow">Decision week</div>
+              <div class="week-date" id="week-date">—</div>
+              <div class="muted small" id="week-label">Week —</div>
+            </div>
+            <div class="week-buttons">
+              <button class="icon-btn" id="btn-prev" title="Previous week" aria-label="Previous week">&#9664;</button>
+              <button class="icon-btn play" id="btn-play" title="Play weekly animation" aria-label="Play">&#9654;</button>
+              <button class="icon-btn" id="btn-next" title="Next week" aria-label="Next week">&#9654;&#9654;</button>
+            </div>
+          </div>
+          <input type="range" id="week-slider" min="0" max="0" value="0" aria-label="Week">
+          <div class="slider-scale muted small"><span id="slider-min">—</span><span id="slider-max">—</span></div>
+          <p class="hint" id="week-hint">Each week, ALERT-GSG decides using only alerts already published. The scores show the <em>future</em> alerts each plan would have covered.</p>
+        </div>
+
+        <div class="card">
+          <div class="eyebrow">Patrol plan</div>
+          <div class="segmented" role="radiogroup" aria-label="Plan mode">
+            <button class="seg active" data-plan="topk" role="radio" aria-checked="true">Risk-ranked <span class="tag">default</span></button>
+            <button class="seg" data-plan="randomised" role="radio" aria-checked="false">Randomised Stackelberg</button>
+          </div>
+          <label class="field">
+            <span>Compare against</span>
+            <select id="baseline-select"></select>
+          </label>
+        </div>
+
+        <div class="card score-card">
+          <div class="eyebrow" id="score-eyebrow">This week · future high-confidence alert pixels covered</div>
+          <div class="score-row">
+            <div class="score ours"><span class="swatch ours"></span><span class="score-label">ALERT-GSG</span><span class="score-value" id="score-ours">—</span></div>
+            <div class="score base"><span class="swatch base" id="swatch-base"></span><span class="score-label" id="score-base-label">Baseline</span><span class="score-value" id="score-base">—</span></div>
+          </div>
+          <div class="muted small" id="score-total">of — alert pixels this week</div>
+          <div class="cum">
+            <div class="eyebrow" id="cum-eyebrow">Cumulative since the first decision week</div>
+            <div class="cum-bar"><span class="cum-fill ours" id="cum-ours"></span></div>
+            <div class="cum-text"><span id="cum-ours-text">—</span></div>
+            <div class="cum-bar"><span class="cum-fill base" id="cum-base"></span></div>
+            <div class="cum-text"><span id="cum-base-text">—</span></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="eyebrow">Map layers</div>
+          <div class="layers">
+            <label><input type="radio" name="heat" value="risk" checked> <span id="lbl-risk">Risk (HMM, next week)</span></label>
+            <label><input type="radio" name="heat" value="uncertainty"> Uncertainty</label>
+            <label><input type="radio" name="heat" value="none"> No heat layer</label>
+            <hr>
+            <label><input type="checkbox" id="lyr-alerts" checked> <span id="lbl-alerts">Visible alerts (last 4 weeks)</span></label>
+            <label><input type="checkbox" id="lyr-ours" checked> ALERT-GSG patrol</label>
+            <label><input type="checkbox" id="lyr-base" checked> Baseline patrol</label>
+            <label id="routes-toggle"><input type="checkbox" id="lyr-routes"> Ranger routes (CSP + GA)</label>
+            <label><input type="checkbox" id="lyr-future"> <span id="lbl-future">Reveal future alerts</span></label>
+            <label class="sim-only"><input type="checkbox" id="lyr-truth"> Reveal true logging (simulation)</label>
+            <label class="sim-only"><input type="checkbox" id="lyr-forest" checked> Simulated forest &amp; roads</label>
+            <label><input type="checkbox" id="lyr-posts" checked> Ranger posts</label>
+          </div>
+          <div class="basemaps">
+            <span class="muted small">Base map</span>
+            <div class="segmented small">
+              <button class="seg active" data-base="satellite">Satellite</button>
+              <button class="seg" data-base="terrain">Terrain</button>
+              <button class="seg" data-base="dark">Dark</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card whatif-card">
+          <div class="eyebrow">Displacement test</div>
+          <p class="small" id="whatif-card-text">Offenders in this week's busiest cells move 2–3 km. Which planner follows them?</p>
+          <button class="primary" id="btn-whatif">What if offenders move?</button>
+        </div>
+      </aside>
+
+      <div class="map-wrap">
+        <div id="map" role="application" aria-label="Map of the study region"></div>
+        <div class="map-banner" id="sim-banner">Simulated scenario: synthetic forest placed on Galiyat. Ground truth is known.</div>
+        <div class="legend" id="legend">
+          <div class="legend-title">Legend</div>
+          <div class="legend-row"><span class="lg ramp"></span><span id="legend-heat">Predicted risk (low → high)</span></div>
+          <div class="legend-row"><span class="lg dot hi"></span><span id="legend-hi">High-confidence alert</span></div>
+          <div class="legend-row" id="legend-lo-row"><span class="lg dot lo"></span>Low-confidence alert</div>
+          <div class="legend-row"><span class="lg box ours"></span>ALERT-GSG patrol cell</div>
+          <div class="legend-row"><span class="lg box base"></span><span id="legend-base">Baseline patrol cell</span></div>
+          <div class="legend-row"><span class="lg post"></span>Ranger post</div>
+          <div class="legend-row hint-row">Click any cell for an explanation</div>
+        </div>
+        <div class="loading" id="map-loading">Preparing scenario… (first start computes every week, ~10 s)</div>
+
+        <aside class="drawer" id="cell-drawer" hidden aria-live="polite">
+          <button class="close" id="drawer-close" aria-label="Close">&times;</button>
+          <div class="eyebrow" id="cell-title">Cell</div>
+          <h3 id="cell-head">—</h3>
+          <div class="state-bars" id="cell-states"></div>
+          <div class="kv" id="cell-kv"></div>
+          <p class="cell-text" id="cell-text"></p>
+          <ul class="reasons" id="cell-reasons"></ul>
+          <div class="eyebrow" id="spark-title">Alert pixels in this cell, last 8 weeks</div>
+          <div id="cell-spark" class="spark"></div>
+          <p class="small muted" id="cell-random"></p>
+        </aside>
+
+        <aside class="routes-panel" id="routes-panel" hidden>
+          <div class="eyebrow">Ranger routes this week</div>
+          <div id="routes-body" class="small"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ============================== RESULTS ============================== -->
+    <section id="view-results" class="view view-paper" data-view="results" hidden>
+      <div class="page">
+        <header class="page-head">
+          <div class="eyebrow gold">Evaluation</div>
+          <h1>Does it work?</h1>
+          <p class="lead">Every number below comes from <code>scripts/run_evaluation.py</code> on <strong>10 unseen test worlds</strong>. Settings were chosen on separate validation worlds, so nothing here was tuned on the data it is scored on.</p>
+          <div class="segmented" id="res-scenario">
+            <button class="seg active" data-scn="realistic">Realistic world</button>
+            <button class="seg" data-scn="easy">Easy world</button>
+          </div>
+          <p class="muted" id="res-scenario-text"></p>
+        </header>
+
+        <div class="tiles" id="res-tiles"></div>
+
+        <article class="panel-card">
+          <h2>1 · Coverage of future alerts (rolling-origin backtest)</h2>
+          <p class="muted">Each week every policy picks K = 6 cells (1 km²) using only alerts published so far. Score: share of the following week's high-confidence alert pixels inside the chosen cells. Mean ± SD between test worlds.</p>
+          <div class="chart" id="chart-replay"></div>
+          <details><summary>Table view</summary><div id="table-replay"></div></details>
+        </article>
+
+        <article class="panel-card">
+          <h2>2 · When offenders react (closed-loop simulation)</h2>
+          <p class="muted">Each policy actually patrols its own copy of the simulated forest. Offenders see patrols, get caught or move away. Score: reduction in real logging compared with no patrols.</p>
+          <div class="chart" id="chart-closed"></div>
+          <details><summary>Table view</summary><div id="table-closed"></div></details>
+        </article>
+
+        <div class="two-col">
+          <article class="panel-card">
+            <h2>3 · Coverage vs patrol budget</h2>
+            <div class="chart" id="chart-budget"></div>
+          </article>
+          <article class="panel-card">
+            <h2>4 · What each component adds (ablations)</h2>
+            <div class="chart" id="chart-ablation"></div>
+          </article>
+        </div>
+
+        <article class="panel-card">
+          <h2>5 · Does randomised (Stackelberg) patrolling pay off?</h2>
+          <div id="randomisation"></div>
+        </article>
+
+        <article class="panel-card" id="real-card">
+          <h2>6 · Real data from Pakistan</h2>
+          <div id="real-results"></div>
+        </article>
+
+        <article class="panel-card honest">
+          <h2>Successes, failures and limits</h2>
+          <div class="three-col">
+            <div><h3 class="ok">Worked</h3><ul>
+              <li>The alert-only HMM beats every baseline in replay, in every one of the 10 test worlds.</li>
+              <li>On real Hazara forest-loss data (2009–2024) it covers the most future loss and is the best-calibrated policy.</li>
+              <li>Much better calibrated risk (Brier skill) than alert-count heuristics.</li>
+              <li>Ignores isolated false alarms that heuristics chase.</li>
+              <li>Confidence and delay modelling measurably improve calibration.</li>
+            </ul></div>
+            <div><h3 class="bad">Did not work</h3><ul>
+              <li>Randomised Stackelberg coverage did not prevent more logging against our simulated offenders, and hurt against hit-and-run groups.</li>
+              <li>When offenders adapt, ALERT-GSG ties the best heuristic rather than beating it.</li>
+              <li>Brand-new outbreaks in quiet areas are still detected late.</li>
+              <li>On real Diamer data, where loss is sparse and recurs in the same cells, a simple hotspot rule beats ALERT-GSG.</li>
+            </ul></div>
+            <div><h3 class="lim">Limits</h3><ul>
+              <li>Covering future alerts is a proxy for enforcement success; no real-world deterrence claim.</li>
+              <li>Offender behaviour is simulated; real offenders may differ.</li>
+              <li>Real data for Pakistan is annual (Hansen/UMD forest loss), so the confidence and delay components are only tested in simulation; ranger post locations are assumed.</li>
+              <li>Enforcement can harm local communities: plans must support, not replace, human judgement.</li>
+            </ul></div>
+          </div>
+        </article>
+
+        <article class="panel-card">
+          <h2>Result figures (PNG, for slides)</h2>
+          <div class="figure-grid" id="figure-grid"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============================== METHOD ============================== -->
+    <section id="view-method" class="view view-paper" data-view="method" hidden>
+      <div class="page">
+        <header class="page-head">
+          <div class="eyebrow gold">Method</div>
+          <h1>From satellite alerts to a patrol plan</h1>
+          <p class="lead">Forest departments rarely have usable patrol records, but satellite deforestation alerts are free. ALERT-GSG treats alerts as <em>noisy, delayed observations</em> of hidden offender activity, then plans patrols on that belief.</p>
+        </header>
+        <div class="pipeline" id="pipeline"></div>
+
+        <div class="two-col">
+          <article class="panel-card">
+            <h2>Hidden Markov model learned only from alerts</h2>
+            <p class="muted">Three hidden states per 1 km cell. Transition probabilities below are the ones learned by Baum-Welch on the realistic world. Switch the neighbour input to see the learned <strong>displacement effect</strong>.</p>
+            <div class="segmented small" id="hmm-input"></div>
+            <div id="hmm-diagram" class="hmm"></div>
+          </article>
+          <article class="panel-card">
+            <h2>Fuzzy alert reliability</h2>
+            <p class="muted">Zero-order Sugeno rules (AND = min). The output is then scaled by forest membership.</p>
+            <div id="fuzzy-table"></div>
+          </article>
+        </div>
+
+        <article class="panel-card">
+          <h2>Syllabus topics used, and why</h2>
+          <div class="syllabus" id="syllabus"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============================== ABOUT ============================== -->
+    <section id="view-about" class="view view-paper" data-view="about" hidden>
+      <div class="page narrow">
+        <header class="page-head">
+          <div class="eyebrow gold">About</div>
+          <h1>Patrolling without patrol data</h1>
+          <p class="lead">Satellite-alert-driven Green Security Games with adversary displacement modelling, for forest crime in data-poor regions such as the Galiyat, Ayubia and Hazara forests of Pakistan.</p>
+        </header>
+        <article class="panel-card">
+          <h2>Team</h2>
+          <div class="team">
+            <div class="member"><div class="avatar">BA</div><div><strong>Bilal Ahmed</strong><div class="muted">Reg. 573512</div></div></div>
+            <div class="member"><div class="avatar">HI</div><div><strong>Hamza Irfan</strong><div class="muted">Reg. 553587</div></div></div>
+            <div class="member"><div class="avatar">RK</div><div><strong>Riyan Khalid</strong><div class="muted">Reg. 559090</div></div></div>
+          </div>
+          <p class="muted">Artificial Intelligence semester project · Instructor: Dr. Sohail Iqbal · NUST SEECS, Islamabad · December 2026</p>
+        </article>
+        <article class="panel-card">
+          <h2>Data and credits</h2>
+          <ul class="credits">
+            <li><strong>Satellite alerts:</strong> Global Forest Watch, World Resources Institute: DIST-ALERT (UMD GLAD, Landsat + Sentinel-2 HLS) and integrated deforestation alerts (GLAD-L, GLAD-S2, RADD). CC BY 4.0.</li>
+            <li><strong>Real forest loss (Pakistan):</strong> Hansen, M. C. et al. (2013), <em>Science</em> 342: 850–853; Global Forest Change GFC-2024-v1.12, University of Maryland / Google. CC BY 4.0.</li>
+            <li><strong>Simulated worlds:</strong> our own forest-crime simulator (<code>alertgsg/simulator.py</code>); geography is synthetic.</li>
+            <li><strong>Map tiles:</strong> Esri World Imagery (Esri, Maxar, Earthstar Geographics, GIS User Community); OpenTopoMap (CC BY-SA); © OpenStreetMap contributors; CARTO.</li>
+            <li><strong>Software:</strong> Python, NumPy, pandas, SciPy (HiGHS LP solver), Matplotlib, FastAPI, Uvicorn, Leaflet (BSD-2). The HMM, fuzzy system, CSP and GA are our own implementations.</li>
+          </ul>
+        </article>
+        <article class="panel-card">
+          <h2>Key references</h2>
+          <ol class="refs">
+            <li><em>Stay Ahead of Poachers: Illegal Wildlife Poaching Prediction and Patrol Planning Under Uncertainty with Field Test Evaluations.</em> arXiv:1903.06669.</li>
+            <li><em>Dual-Mandate Patrols: Multi-Armed Bandits for Green Security.</em> arXiv:2009.06560.</li>
+            <li><em>Robust Reinforcement Learning Under Minimax Regret for Green Security.</em> arXiv:2106.08413.</li>
+            <li><em>Improving Community-Participated Patrol for Anti-Poaching.</em> arXiv:2412.10799.</li>
+            <li>Reiche et al. (2024). Integrated satellite forest-disturbance alerts (GLAD-L, GLAD-S2, RADD): improved timeliness and confidence.</li>
+            <li>Conitzer, V. &amp; Sandholm, T. (2006). Computing the optimal strategy to commit to. <em>ACM Conference on Electronic Commerce.</em></li>
+            <li>Fang, F., Stone, P. &amp; Tambe, M. (2015). When security games go green: designing defender strategies to prevent poaching and illegal fishing. <em>IJCAI.</em></li>
+            <li>Hansen, M. C. et al. (2013). High-resolution global maps of 21st-century forest cover change. <em>Science</em> 342, 850–853.</li>
+            <li>Rabiner, L. R. (1989). A tutorial on hidden Markov models and selected applications in speech recognition. <em>Proceedings of the IEEE.</em></li>
+            <li>Global Forest Watch / World Resources Institute. DIST-ALERT and integrated deforestation alerts. https://www.globalforestwatch.org</li>
+          </ol>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal" id="whatif-modal" hidden role="dialog" aria-modal="true" aria-labelledby="whatif-title">
+    <div class="modal-card">
+      <button class="close" id="whatif-close" aria-label="Close">&times;</button>
+      <div class="eyebrow gold">Displacement test</div>
+      <h2 id="whatif-title">What if offenders move?</h2>
+      <p id="whatif-summary" class="lead-sm"></p>
+      <div id="whatif-table"></div>
+      <p class="small muted" id="whatif-note">Alerts that would have appeared in this week's busiest cells over the next 4 weeks are moved 2–3 km, as if those groups displaced. Both planners then re-plan each week on the changed alert stream. The arrows on the map show the moves.</p>
+    </div>
+  </div>
+
+  <script src="/static/vendor/leaflet/leaflet.js"></script>
+  <script src="/static/js/charts.js"></script>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

@@ -147,3 +147,77 @@ Paired closed-loop runs (each world x 3 random replicates), lambda=2 (randomised
 |---|---|---|---|---|---|
 | second validation worlds 11-20 | 30 | 39.8% | 35.0% | -4.8% (-8.2% to -1.3%) | 30% of runs |
 | final test worlds 21-30 | 30 | 37.0% | 33.7% | -3.3% (-7.4% to +0.5%) | 43% of runs |
+
+# Real data: Hazara forests (Galiyat, Siran, Kaghan), Khyber Pakhtunkhwa
+
+Hansen/UMD Global Forest Change GFC-2024-v1.12 (annual, 30 m). 10,030 forested 1 km cells, 22,419 lost 30 m pixels (~2,018 ha) in 2001-2024. Training years 2001-2008; each year from 2009 is planned with only earlier years and scored on that year's loss. Budget K = 50 cells per year.
+
+| Policy | Coverage@K | Precision@K | New-cell coverage | Response delay (years) | Brier skill |
+|---|---|---|---|---|---|
+| Random | 0.4% ± 0.0% | 0.6% | 0.4% | 7.9 | -0.022 |
+| Static Stackelberg | 13.5% ± 11.5% | 11.2% | 0.6% | 7.3 | -0.331 |
+| ALERT-GSG minimax | 16.6% ± 11.7% | 11.1% | 1.4% | 4.4 | 0.003 |
+| Hotspot (all past loss) | 18.0% ± 14.9% | 15.1% | 1.1% | 7.8 | -0.331 |
+| Recent loss (last 2 yrs) | 27.7% ± 23.5% | 16.5% | 0.0% | 2.5 | -0.426 |
+| **ALERT-GSG** | 29.2% ± 24.4% | 18.1% | 0.2% | 4.1 | 0.003 |
+| ALERT-GSG randomised | 29.3% ± 24.5% | 18.1% | 0.3% | 4.1 | 0.003 |
+
+Paired bootstrap over decision years, ALERT-GSG minus each policy (coverage@K):
+
+* Random: +28.8% (95% CI +17.6% to +42.0%)
+* Hotspot (all past loss): +11.2% (95% CI +3.5% to +21.3%)
+* Recent loss (last 2 yrs): +1.5% (95% CI -1.0% to +4.3%)
+* Static Stackelberg: +15.7% (95% CI +8.7% to +23.7%)
+* ALERT-GSG minimax: +12.6% (95% CI +6.0% to +20.2%)
+* ALERT-GSG randomised: -0.1% (95% CI -0.5% to +0.2%)
+
+| Variant | Coverage@K | Brier skill |
+|---|---|---|
+| ALERT-GSG | 29.2% | 0.003 |
+| - neighbour coupling | 27.5% | -0.033 |
+| - history input | 29.8% | 0.002 |
+| - fuzzy reliability | 28.5% | -0.005 |
+
+| Policy | K=10 | K=25 | K=50 | K=100 |
+|---|---|---|---|---|
+| ALERT-GSG | 17.5% | 23.5% | 29.2% | 35.6% |
+| Recent loss (last 2 yrs) | 18.7% | 24.8% | 27.7% | 33.6% |
+| Static Stackelberg | 4.2% | 9.0% | 13.5% | 18.6% |
+| Hotspot (all past loss) | 4.6% | 10.7% | 17.8% | 26.7% |
+
+# Real data: Diamer and Astore forests, Gilgit-Baltistan
+
+Hansen/UMD Global Forest Change GFC-2024-v1.12 (annual, 30 m). 2,740 forested 1 km cells, 1,275 lost 30 m pixels (~115 ha) in 2001-2024. Training years 2001-2005; each year from 2006 is planned with only earlier years and scored on that year's loss. Budget K = 10 cells per year.
+
+| Policy | Coverage@K | Precision@K | New-cell coverage | Response delay (years) | Brier skill |
+|---|---|---|---|---|---|
+| Random | 0.2% ± 0.0% | 0.4% | 0.2% | 7.9 | 0.001 |
+| **ALERT-GSG** | 7.6% ± 6.2% | 20.0% | 0.0% | 5.8 | 0.065 |
+| ALERT-GSG randomised | 8.5% ± 6.9% | 20.8% | 0.0% | 5.3 | 0.065 |
+| ALERT-GSG minimax | 8.5% ± 5.4% | 20.3% | 0.5% | 4.5 | 0.065 |
+| Recent loss (last 2 yrs) | 9.0% ± 8.2% | 26.2% | 0.0% | 5.1 | -0.162 |
+| Static Stackelberg | 12.8% ± 8.8% | 23.2% | 0.0% | 6.2 | 0.091 |
+| Hotspot (all past loss) | 15.5% ± 13.3% | 28.7% | 0.0% | 6.2 | 0.091 |
+
+Paired bootstrap over decision years, ALERT-GSG minus each policy (coverage@K):
+
+* Random: +7.4% (95% CI +3.5% to +11.4%)
+* Hotspot (all past loss): -7.9% (95% CI -14.0% to -1.8%)
+* Recent loss (last 2 yrs): -1.4% (95% CI -3.3% to +0.3%)
+* Static Stackelberg: -5.1% (95% CI -9.7% to -0.9%)
+* ALERT-GSG minimax: -0.9% (95% CI -1.9% to +0.0%)
+* ALERT-GSG randomised: -0.8% (95% CI -1.6% to -0.2%)
+
+| Variant | Coverage@K | Brier skill |
+|---|---|---|
+| ALERT-GSG | 7.6% | 0.065 |
+| - neighbour coupling | 9.8% | 0.023 |
+| - history input | 8.9% | 0.029 |
+| - fuzzy reliability | 7.6% | 0.089 |
+
+| Policy | K=5 | K=10 | K=20 | K=40 |
+|---|---|---|---|---|
+| ALERT-GSG | 6.3% | 7.6% | 16.0% | 30.7% |
+| Recent loss (last 2 yrs) | 6.4% | 9.0% | 17.0% | 27.0% |
+| Static Stackelberg | 7.5% | 12.8% | 18.9% | 28.2% |
+| Hotspot (all past loss) | 8.6% | 15.5% | 27.2% | 36.1% |

@@ -115,6 +115,48 @@ def run_simulation(args, scenario: str) -> dict:
     return out
 
 
+HANSEN_NAMES = {"Recent alerts (4 wk)": "Recent loss (last 2 yrs)", "Hotspot (all history)": "Hotspot (all past loss)"}
+
+
+def run_hansen(region: str, quick: bool = False) -> dict:
+    """Real forest loss (Hansen/UMD GFC, annual) for a Pakistani region."""
+    from alertgsg.hansen import REGION_SETTINGS, hansen_config, hansen_dataset, summary
+
+    ds = hansen_dataset(region)
+    cfg = hansen_config(region)
+    allowed = np.ones(ds.grid.n_cells, dtype=bool)
+    years = ds.extra["years"]
+    print(f"Hansen {region}: {ds.grid.n_cells} cells, decisions {years[cfg.train_weeks]}-{years[-1]}, K={cfg.planner.budget_k}")
+    rep = run_replay(ds, cfg, allowed=allowed)
+    summ = rep.summary.copy()
+    summ["response_delay_years"] = summ["response_delay_days"] / 7.0  # one period = one year here
+    out = {
+        "kind": "hansen",
+        "region": region,
+        "region_name": __import__("alertgsg.regions", fromlist=["get_region"]).get_region(region).name,
+        "data_summary": summary(ds, cfg),
+        "K": cfg.planner.budget_k,
+        "display_names": HANSEN_NAMES,
+        "replay": summ.drop(columns=["response_delay_days"]).round(4).reset_index().to_dict("records"),
+        "bootstrap": rep.bootstrap,
+        "calibration": rep.calibration,
+        "per_year": rep.weekly[rep.weekly.policy.isin(["ALERT-GSG", "Recent alerts (4 wk)", "Hotspot (all history)"])]
+        .assign(year=lambda d: [years[w] for w in d.week])[["policy", "year", "coverage"]]
+        .to_dict("records"),
+        "settings": {"train_years": cfg.train_weeks, "history_window": cfg.model.history_window, "recent_window": cfg.recent_window},
+    }
+    if not quick:
+        ab = run_ablations(ds, cfg, allowed)
+        keep = ["ALERT-GSG", "- neighbour coupling", "- history input", "- fuzzy reliability"]  # no confidence/delay in annual data
+        out["ablations"] = ab.loc[keep].round(4).reset_index().to_dict("records")
+        out["budget"] = {}
+        for k in REGION_SETTINGS[region]["budgets"]:
+            r = run_replay(ds, _cfg_with_k(cfg, k), BUDGET_POLICIES, allowed=allowed)
+            for p, v in r.summary["coverage_mean"].items():
+                out["budget"].setdefault(HANSEN_NAMES.get(p, p), {})[k] = float(v)
+    return out
+
+
 def run_real(args) -> dict:
     from alertgsg.gfw_loader import load_gfw_csv, summarise
     from alertgsg.grid import Grid
@@ -249,7 +291,45 @@ def _lambda_section(scenario: str) -> list[str]:
     return lines
 
 
+def _hansen_section(rr: dict) -> list[str]:
+    d = rr["data_summary"]
+    names = rr.get("display_names", {})
+    rp = pd.DataFrame(rr["replay"]).set_index("policy")
+    lines = [
+        f"# Real data: {rr['region_name']}",
+        "",
+        f"{d['dataset']}. {d['forest_cells']:,} forested 1 km cells, {d['loss_pixels']:,} lost 30 m pixels "
+        f"(~{d['loss_hectares']:,.0f} ha) in {d['years'][0]}-{d['years'][1]}. Training years {d['train_years'][0]}-{d['train_years'][1]}; "
+        f"each year from {d['decision_years'][0]} is planned with only earlier years and scored on that year's loss. Budget K = {rr['K']} cells per year.",
+        "",
+        "| Policy | Coverage@K | Precision@K | New-cell coverage | Response delay (years) | Brier skill |",
+        "|---|---|---|---|---|---|",
+    ]
+    for p, r in rp.sort_values("coverage_mean").iterrows():
+        name = names.get(p, p)
+        lines.append(
+            f"| {'**' + name + '**' if p == 'ALERT-GSG' else name} | {fmt_pct(r.coverage_mean, r.coverage_std)} | {fmt_pct(r.precision_mean)} | "
+            f"{fmt_pct(r.new_cell_coverage)} | {r.response_delay_years:.1f} | {r.brier_skill:.3f} |"
+        )
+    lines += ["", "Paired bootstrap over decision years, ALERT-GSG minus each policy (coverage@K):", ""]
+    for b, v in rr["bootstrap"].items():
+        lines.append(f"* {names.get(b, b)}: {v['mean_diff']:+.1%} (95% CI {v['ci95'][0]:+.1%} to {v['ci95'][1]:+.1%})")
+    if "ablations" in rr:
+        lines += ["", "| Variant | Coverage@K | Brier skill |", "|---|---|---|"]
+        for a in rr["ablations"]:
+            lines.append(f"| {a['variant']} | {fmt_pct(a['coverage'])} | {a['brier_skill']:.3f} |")
+    if "budget" in rr:
+        ks = sorted({int(k) for ser in rr["budget"].values() for k in ser})
+        lines += ["", "| Policy | " + " | ".join(f"K={k}" for k in ks) + " |", "|---|" + "---|" * len(ks)]
+        for p, ser in rr["budget"].items():
+            lines.append(f"| {p} | " + " | ".join(fmt_pct(float(ser.get(k, ser.get(str(k), np.nan)))) for k in ks) + " |")
+    lines.append("")
+    return lines
+
+
 def _real_section(rr: dict) -> list[str]:
+    if rr.get("kind") == "hansen":
+        return _hansen_section(rr)
     lines: list[str] = []
     if rr:
         rp = pd.DataFrame(rr["replay"]).set_index("policy")
@@ -296,6 +376,19 @@ def _sim_figures(sim: dict) -> None:
 
 def _real_figures(real: list[dict]) -> None:
     for rr in real:
+        if rr.get("kind") == "hansen":
+            names = rr.get("display_names", {})
+            rp = pd.DataFrame(rr["replay"])
+            figures.bar_compare(
+                [names.get(p, p) for p in rp.policy], rp.coverage_mean.to_numpy(), rp.coverage_std.fillna(0).to_numpy(),
+                f"Real forest loss in {rr['region'].capitalize()}, Pakistan (2009-2024)" if rr["region"] == "hazara" else f"Real forest loss in {rr['region'].capitalize()}, Pakistan",
+                "Next year's forest loss inside the K patrolled cells (mean ± SD over years)",
+                FIG_DIR / f"real_hansen_{rr['region']}_coverage.png",
+                subtitle=f"Hansen/UMD GFC v1.12, K={rr['K']} cells/year, decision years {rr['data_summary']['decision_years'][0]}-{rr['data_summary']['decision_years'][1]}",
+            )
+            if "budget" in rr:
+                figures.budget_curve(rr["budget"], FIG_DIR / f"real_hansen_{rr['region']}_budget.png", title=f"Real forest loss covered vs budget ({rr['region'].capitalize()})")
+            continue
         rp = pd.DataFrame(rr["replay"])
         figures.bar_compare(
             rp.policy.tolist(), rp.coverage_mean.to_numpy(), rp.coverage_std.fillna(0).to_numpy(),
@@ -315,6 +408,7 @@ def main() -> None:
     ap.add_argument("--real", nargs="*", default=[], help="GFW CSV file(s)")
     ap.add_argument("--region", nargs="*", default=["hazara"], help="region key per CSV")
     ap.add_argument("--K", type=int, default=20, help="budget for real regions")
+    ap.add_argument("--hansen", nargs="*", default=None, help="run the Hansen real-data experiment for these regions (default: hazara diamer)")
     args = ap.parse_args()
     figures.ensure_dir(RES_DIR)
 
@@ -336,8 +430,18 @@ def main() -> None:
         rr = run_real(a)
         (RES_DIR / f"real_{rr['region']}.json").write_text(json.dumps(rr, indent=1, default=float))
         real.append(rr)
+    if args.hansen is not None:
+        from alertgsg.hansen import available
+
+        for region in args.hansen or ["hazara", "diamer"]:
+            if not available(region):
+                print(f"skip Hansen {region}: run scripts/prepare_hansen.py first")
+                continue
+            rr = run_hansen(region, args.quick)
+            (RES_DIR / f"real_hansen_{region}.json").write_text(json.dumps(rr, indent=1, default=float))
+            real.append(rr)
     for p in sorted(RES_DIR.glob("real_*.json")):
-        if not any(p.stem == f"real_{r['region']}" for r in real):
+        if not any(p.stem in (f"real_{r['region']}", f"real_hansen_{r['region']}") and (p.stem.startswith("real_hansen") == (r.get("kind") == "hansen")) for r in real):
             real.append(json.loads(p.read_text()))
 
     write_report(sims, real)

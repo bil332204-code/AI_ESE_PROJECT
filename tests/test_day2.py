@@ -193,8 +193,30 @@ def test_download_script_with_fake_api(tmp_path, monkeypatch):
     dg.cmd_download(args)
     df = pd.read_csv(out)
     assert set(df.columns) == {"latitude", "longitude", "alert_date", "confidence", "tree_cover", "count"}
-    assert df["count"].sum() == 3 * len([c for c in calls if c[0] == "POST"])
+    data_posts = [c for c in calls if c[0] == "POST" and "SELECT latitude, longitude, umd_glad_dist_alerts__date, umd_glad_dist_alerts__confidence" in c[2]["sql"]]
+    assert df["count"].sum() == 3 * len(data_posts)
+    assert len([c for c in calls if c[0] == "POST"]) == len(data_posts) + 1  # one key probe first
     assert (df.groupby(["latitude", "longitude", "alert_date"])["count"].sum() >= 1).all()
+
+
+def test_download_script_auth_error_does_not_split(tmp_path, monkeypatch):
+    import download_gfw as dg
+
+    posts = []
+
+    def fake_request(method, path, **kw):
+        if path.endswith("/fields"):
+            return json.dumps({"data": [{"pixel_meaning": "umd_glad_dist_alerts__date"}]}).encode()
+        posts.append(path)
+        raise dg.AuthError("HTTP 403 missing valid API key")
+
+    monkeypatch.setattr(dg, "_request", fake_request)
+    monkeypatch.setenv("GFW_API_KEY", '  "dummy-key" ')
+    assert dg._api_key(dg.argparse.Namespace()) == "dummy-key"
+    args = dg.argparse.Namespace(region="galiyat", dataset="dist", start="2024-01-01", end="2024-04-01", months=3, tree_cover=False, pause=0, out=str(tmp_path / "x.csv"))
+    with pytest.raises(SystemExit):
+        dg.cmd_download(args)
+    assert len(posts) == 1  # the key probe fails once; no pointless retries or splitting
 
 
 # ----------------------------------------------------------------- API
@@ -218,3 +240,53 @@ def test_api_endpoints():
     assert c.post("/api/scenario/sim-realistic/whatif", json={"week": w}).status_code == 200
     assert c.get("/api/scenario/sim-realistic/week/3").status_code == 400
     assert c.get("/api/scenario/unknown").status_code == 404
+
+
+def test_frontend_is_served():
+    from fastapi.testclient import TestClient
+
+    from backend.app import app
+
+    c = TestClient(app)
+    page = c.get("/")
+    assert page.status_code == 200 and "ALERT-GSG" in page.text
+    for path in ["/static/js/app.js", "/static/js/charts.js", "/static/css/style.css", "/static/vendor/leaflet/leaflet.js"]:
+        assert c.get(path).status_code == 200, path
+    m = c.get("/api/method").json()
+    assert len(m["fuzzy_rules"]) == 9 and m["planner"]["budget_k"] == 6
+
+
+# ----------------------------------------------------------------- real data (Hansen/UMD, annual)
+def test_hansen_dataset_and_no_lookahead():
+    from alertgsg.hansen import available, hansen_config, hansen_dataset
+    from alertgsg.preprocess import observations_at
+
+    if not available("galiyat"):
+        pytest.skip("data/hansen/galiyat_cells.csv missing")
+    ds = hansen_dataset("galiyat")
+    cfg = hansen_config("galiyat")
+    assert ds.extra["period_unit"] == "year" and ds.extra["years"][0] == 2001
+    full = ds.full_observations().raw_H
+    raw = pd.read_csv(ROOT / "data" / "hansen" / "galiyat_cells.csv")
+    assert full.sum() == raw[[c for c in raw if c.startswith("loss_")]].to_numpy().sum()
+    obs = observations_at(ds.alerts, 10, ds.start, ds.grid.n_cells, ds.forest_frac)
+    assert obs.raw_H.shape[1] == 10 and obs.raw_H.sum() == full[:, :10].sum()  # only years before the decision
+    res = run_replay(ds, cfg, ["ALERT-GSG", "Random"], allowed=np.ones(ds.grid.n_cells, dtype=bool))
+    assert res.summary.loc["ALERT-GSG", "coverage_mean"] >= res.summary.loc["Random", "coverage_mean"]
+
+
+def test_hansen_api_scenario():
+    from fastapi.testclient import TestClient
+
+    from alertgsg.hansen import available
+    from backend.app import app
+
+    if not available("diamer"):
+        pytest.skip("data/hansen/diamer_cells.csv missing")
+    c = TestClient(app)
+    meta = c.get("/api/scenario/hansen-diamer").json()
+    assert meta["period_unit"] == "year" and meta["dates"][0] == "2001" and not meta["routes_available"]
+    w = meta["decision_weeks"][0]
+    view = c.get(f"/api/scenario/hansen-diamer/week/{w}").json()
+    assert view["date"] == meta["dates"][w] and len(view["ours"]["cells"]) <= meta["K"]
+    assert c.get(f"/api/scenario/hansen-diamer/routes/{w}").status_code == 400

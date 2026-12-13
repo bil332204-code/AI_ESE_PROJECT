@@ -81,13 +81,25 @@ def _request(method: str, path: str, *, key: str | None = None, token: str | Non
             return resp.read()
     except urllib.error.HTTPError as e:
         body = e.read().decode(errors="replace")[:600]
+        if e.code in (401, 403):
+            raise AuthError(f"HTTP {e.code} from {url}\n{body}") from None
         raise RuntimeError(f"HTTP {e.code} from {url}\n{body}") from None
 
 
+class AuthError(RuntimeError):
+    """The API rejected the key (HTTP 401/403): retrying or splitting will not help."""
+
+
+def _clean_key(raw: str | None) -> str:
+    # Windows `set GFW_API_KEY="abc"` keeps the quotes; copy-paste often adds spaces.
+    return (raw or "").strip().strip('"').strip("'").strip()
+
+
 def _api_key(args) -> str:
-    key = os.environ.get("GFW_API_KEY") or getattr(args, "api_key", None)
+    key = _clean_key(os.environ.get("GFW_API_KEY") or getattr(args, "api_key", None))
     if not key:
-        key = getpass.getpass("GFW API key (input hidden): ").strip()
+        print("GFW_API_KEY is not set in this terminal window.")
+        key = _clean_key(getpass.getpass("Paste your GFW API key (input hidden): "))
     if not key:
         sys.exit("No API key. Run:  python scripts/download_gfw.py key")
     return key
@@ -136,6 +148,38 @@ def _pick(fields: list[str], dataset: str, suffix: str) -> str | None:
     return (own or anyf or [None])[0]
 
 
+def _probe(key: str, dataset: str = DATASETS["dist"], date_f: str | None = None) -> tuple[bool, str]:
+    """Check the key with a tiny real query (one week, ~1 km box in Galiyat).
+
+    The /auth/apikey/{key}/validate endpoint needs an admin login, so a real
+    query is the only reliable test for a normal user.
+    """
+    if date_f is None:
+        try:
+            date_f = _pick(_fields(dataset, key), dataset, "__date") or f"{dataset}__date"
+        except (AuthError, RuntimeError) as exc:
+            return False, str(exc).splitlines()[-1][:300]
+    d1 = date.today()
+    d0 = date.fromordinal(d1.toordinal() - 7)
+    sql = f"SELECT latitude, longitude, {date_f} FROM results WHERE {date_f} >= '{d0}' AND {date_f} < '{d1}'"
+    try:
+        _query(dataset, sql, _poly(34.05, 73.39, 34.06, 73.40), key)
+        return True, "a test query to the DIST-ALERT dataset succeeded"
+    except AuthError as exc:
+        return False, str(exc).splitlines()[-1][:300]
+    except (RuntimeError, TimeoutError, urllib.error.URLError) as exc:
+        return True, f"key accepted, but the test query had another problem: {str(exc).splitlines()[0][:200]}"
+
+
+def cmd_checkkey(args) -> None:
+    key = _api_key(args)
+    print(f"Key in use: {len(key)} characters, starts with '{key[:4]}...' (never share the full key)")
+    ok, detail = _probe(key)
+    print(("VALID: " if ok else "NOT VALID: ") + detail)
+    if not ok:
+        print("Create a new key with:  python scripts/download_gfw.py key")
+
+
 def cmd_fields(args) -> None:
     ds = DATASETS[args.dataset]
     for f in _fields(ds, _api_key(args)):
@@ -176,6 +220,8 @@ def _fetch_window(ds, cols, tile, d0, d1, key, agg, depth=0):
     sql = f"SELECT {', '.join(sel)} FROM results WHERE {date_f} >= '{d0.isoformat()}' AND {date_f} < '{d1.isoformat()}'"
     try:
         raw = _query(ds, sql, _poly(*tile), key)
+    except AuthError:
+        raise
     except (RuntimeError, TimeoutError, urllib.error.URLError) as exc:
         if depth < 4 and (d1 - d0).days > 7:
             mid = d0 + (d1 - d0) / 2
@@ -209,6 +255,13 @@ def cmd_download(args) -> None:
     tcd_f = next((f for f in fields if "tree_cover_density" in f and "percent" in f), None) if args.tree_cover else None
     if not date_f:
         sys.exit(f"No *__date field found for {ds}. Fields: {fields}")
+    ok, detail = _probe(key, ds, date_f)
+    if not ok:
+        sys.exit(
+            f"Your API key was rejected by GFW ({detail}).\n"
+            "Check it with:  python scripts/download_gfw.py checkkey\n"
+            "Or make a new one with:  python scripts/download_gfw.py key"
+        )
     print(f"Dataset {ds}: date={date_f}, confidence={conf_f}, tree cover={tcd_f}")
 
     out = Path(args.out or ROOT / "data" / "raw" / f"{region.key}_{args.dataset}.csv")
@@ -226,7 +279,10 @@ def cmd_download(args) -> None:
             if part.exists():
                 continue  # resume support
             agg: dict = defaultdict(int)
-            n = _fetch_window(ds, (date_f, conf_f, tcd_f), tile, d0, d1, key, agg)
+            try:
+                n = _fetch_window(ds, (date_f, conf_f, tcd_f), tile, d0, d1, key, agg)
+            except AuthError as exc:
+                sys.exit(f"GFW rejected the API key:\n{exc}\nRun:  python scripts/download_gfw.py checkkey")
             with part.open("w", newline="") as fh:
                 w = csv.writer(fh)
                 w.writerow(["latitude", "longitude", "alert_date", "confidence", "tree_cover", "count"])
@@ -260,6 +316,7 @@ def main() -> None:
     sub = p.add_subparsers(dest="cmd", required=True)
     sub.add_parser("signup", help="create a GFW Data API account").set_defaults(fn=cmd_signup)
     sub.add_parser("key", help="create an API key").set_defaults(fn=cmd_key)
+    sub.add_parser("checkkey", help="check that GFW accepts your API key").set_defaults(fn=cmd_checkkey)
     f = sub.add_parser("fields", help="list dataset fields")
     f.add_argument("--dataset", choices=DATASETS, default="dist")
     f.set_defaults(fn=cmd_fields)

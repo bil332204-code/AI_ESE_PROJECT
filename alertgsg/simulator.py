@@ -150,7 +150,7 @@ def make_world(grid_cfg: GridConfig, sim_cfg: SimConfig) -> ForestWorld:
 # --------------------------------------------------------------------------
 def is_monsoon(week_start: pd.Timestamp) -> bool:
     """Pakistan monsoon (heavy cloud): roughly July to mid-September."""
-    doy = week_start.dayofyear
+    doy = week_start.day_of_year
     return 182 <= doy <= 258
 
 
@@ -363,7 +363,7 @@ class ForestCrimeSim:
         # Recurring false-alarm cells: seasonal bursts (spring green-up and
         # post-monsoon), several pixels, sometimes high confidence.
         if len(self.fa_cells):
-            season = 1.0 if (60 <= week_start.dayofyear <= 150 or 250 <= week_start.dayofyear <= 320) else 0.25
+            season = 1.0 if (60 <= week_start.day_of_year <= 150 or 250 <= week_start.day_of_year <= 320) else 0.25
             for cell in self.fa_cells[rng.random(len(self.fa_cells)) < cfg.fa_hotspot_rate * season]:
                 date = week_start + pd.Timedelta(days=int(rng.integers(0, 7)))
                 conf = "high" if rng.random() < cfg.fa_hotspot_high_frac else "low"

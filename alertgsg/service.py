@@ -42,7 +42,7 @@ BASELINE_NAMES = ["Recent alerts (4 wk)", "Hotspot (all history)", "Static Stack
 class ScenarioSpec:
     id: str
     name: str
-    kind: str  # "simulated" | "real"
+    kind: str  # "simulated" | "real" (GFW alerts) | "hansen" (annual real forest loss)
     description: str
     scenario: str = "easy"
     seed: int = 7
@@ -52,6 +52,10 @@ class ScenarioSpec:
 
     @property
     def available(self) -> bool:
+        if self.kind == "hansen":
+            from .hansen import available
+
+            return available(self.region)
         return self.kind == "simulated" or (self.csv is not None and self.csv.exists())
 
 
@@ -72,6 +76,21 @@ def scenario_specs() -> dict[str, ScenarioSpec]:
             scenario="easy",
         ),
     ]
+    from .hansen import REGION_SETTINGS
+
+    for key in ("hazara", "diamer"):
+        r = get_region(key)
+        specs.append(
+            ScenarioSpec(
+                f"hansen-{key}",
+                f"{r.name.split(',')[0].split(' (')[0]} (real forest loss, yearly)",
+                "hansen",
+                f"Real annual forest loss 2001-2024 from Hansen/UMD Global Forest Change (30 m, CC BY 4.0), {r.name}. "
+                "Each year is planned using only earlier years.",
+                region=key,
+                K=REGION_SETTINGS[key]["K"],
+            )
+        )
     for key in ("hazara", "diamer", "galiyat"):
         r = get_region(key)
         specs.append(
@@ -130,9 +149,15 @@ def _build_dataset(spec: ScenarioSpec, cfg: ExperimentConfig) -> Dataset:
 
 
 def build_scenario(spec: ScenarioSpec, use_cache: bool = True) -> Scenario:
-    cfg = scenario_config(spec.scenario) if spec.kind == "simulated" else ExperimentConfig()
-    cfg.planner.budget_k = spec.K
-    ds = _build_dataset(spec, cfg)
+    if spec.kind == "hansen":
+        from .hansen import hansen_config, hansen_dataset
+
+        cfg = hansen_config(spec.region, spec.K)
+        ds = hansen_dataset(spec.region)
+    else:
+        cfg = scenario_config(spec.scenario) if spec.kind == "simulated" else ExperimentConfig()
+        cfg.planner.budget_k = spec.K
+        ds = _build_dataset(spec, cfg)
     model = AlertGSG(ds, cfg.model, cfg.planner).fit(cfg.train_weeks)
     if spec.kind == "simulated":
         allowed, posts = reachable_mask(ds, train_weeks=cfg.train_weeks)
@@ -144,7 +169,12 @@ def build_scenario(spec: ScenarioSpec, use_cache: bool = True) -> Scenario:
     weeks = list(range(cfg.train_weeks, ds.n_weeks))
 
     cache = CACHE_DIR / f"{spec.id}_v{CACHE_VERSION}.npz"
-    stamp = spec.csv.stat().st_mtime if spec.csv is not None and spec.csv.exists() else 0
+    src = spec.csv
+    if spec.kind == "hansen":
+        from .hansen import csv_path
+
+        src = csv_path(spec.region)
+    stamp = src.stat().st_mtime if src is not None and src.exists() else 0
     if use_cache and cache.exists():
         z = np.load(cache, allow_pickle=False)
         if float(z["stamp"]) == float(stamp):
@@ -165,7 +195,7 @@ def build_scenario(spec: ScenarioSpec, use_cache: bool = True) -> Scenario:
         risk[:, j] = pred.risk
         p_state[:, j] = pred.p_next
         unc[:, j] = pred.uncertainty
-        ctx = Context(w, obs, pred, model.hmm, spec.K, allowed, rng, cfg.planner.penalty_ratio, cfg.planner.strategic_weight)
+        ctx = Context(w, obs, pred, model.hmm, spec.K, allowed, rng, cfg.planner.penalty_ratio, cfg.planner.strategic_weight, recent_weeks=cfg.recent_window)
         x, _ = POLICIES["ALERT-GSG"](ctx)
         cov[:, j] = x
         patrols["ALERT-GSG"].append(sample_patrol(x, rng).tolist())
@@ -191,6 +221,17 @@ def get_scenario(sid: str) -> Scenario:
 
 
 # --------------------------------------------------------------------------- views
+def labels(sc: Scenario) -> list[str]:
+    """Period labels: ISO dates for weekly data, years for annual data."""
+    if sc.ds.extra.get("period_labels"):
+        return list(sc.ds.extra["period_labels"])
+    return [d.strftime("%Y-%m-%d") for d in sc.ds.week_dates()]
+
+
+def unit(sc: Scenario) -> str:
+    return sc.ds.extra.get("period_unit", "week")
+
+
 def _r(x, n=4):
     return float(round(float(x), n))
 
@@ -199,7 +240,7 @@ def scenario_meta(sc: Scenario) -> dict:
     g = sc.grid
     s, w, n, e = g.bounds
     lat, lon = g.centroid(np.arange(g.n_cells))
-    dates = [d.strftime("%Y-%m-%d") for d in sc.ds.week_dates()]
+    dates = labels(sc)
     info = sc.ds.cell_info
     meta = {
         "id": sc.spec.id,
@@ -216,6 +257,9 @@ def scenario_meta(sc: Scenario) -> dict:
         "posts": [{"cell": int(p), "lat": float(lat[p]), "lon": float(lon[p])} for p in sc.posts],
         "posts_assumed": bool(sc.ds.extra.get("posts_assumed", False)),
         "baselines": BASELINE_NAMES,
+        "period_unit": unit(sc),
+        "display_names": {"Recent alerts (4 wk)": "Recent loss (last 2 yrs)", "Hotspot (all history)": "Hotspot (all past loss)"} if sc.spec.kind == "hansen" else {},
+        "routes_available": sc.spec.kind != "hansen",
         "states": list(STATE_NAMES),
         "has_truth": sc.ds.truth is not None,
         "model": sc.model.hmm.summary(),
@@ -264,10 +308,10 @@ def week_view(sc: Scenario, week: int, baseline: str = "Recent alerts (4 wk)", w
 
     cum_total = float(sum(sc.future_H[:, w].sum() for w in sc.weeks[: j + 1]))
     risk = sc.risk[:, j]
-    keep = np.flatnonzero((risk > 1e-3) | (covm[:, j] > 0))
+    keep = np.flatnonzero((risk > max(1e-3, 0.01 * float(risk.max()))) | (covm[:, j] > 0))
     view = {
         "week": week,
-        "date": sc.ds.week_dates()[week].strftime("%Y-%m-%d"),
+        "date": labels(sc)[week],
         "alerts": _alert_points(vis, week),
         "future_alerts": [{"lat": _r(r.latitude, 5), "lon": _r(r.longitude, 5)} for r in fut_hi.itertuples(index=False)],
         "future_total": float(y.sum()),
@@ -305,7 +349,7 @@ def explain_cell(sc: Scenario, cell: int, week: int, plan: str = "topk") -> dict
     r, c = g.rc(cell)
     hist = []
     for w in range(max(0, week - 8), week):
-        hist.append({"week": w, "date": sc.ds.week_dates()[w].strftime("%Y-%m-%d"), "high": float(obs.raw_H[cell, w]), "all": float(obs.raw_all[cell, w]), "reliable_mass": _r(obs.H[cell, w] + obs.L[cell, w], 2)})
+        hist.append({"week": w, "date": labels(sc)[w], "high": float(obs.raw_H[cell, w]), "all": float(obs.raw_all[cell, w]), "reliable_mass": _r(obs.H[cell, w] + obs.L[cell, w], 2)})
     recent_hi = float(obs.raw_H[cell, -2:].sum())
     recent_all = float(obs.raw_all[cell, -4:].sum())
     rel = (obs.H[cell, -4:].sum() + obs.L[cell, -4:].sum()) / recent_all if recent_all else None
@@ -316,27 +360,31 @@ def explain_cell(sc: Scenario, cell: int, week: int, plan: str = "topk") -> dict
     unc_word = "low" if unc < 0.35 else ("moderate" if unc < 0.7 else "high")
 
     reasons = []
+    u = unit(sc)
+    what = "forest-loss pixel(s)" if sc.spec.kind == "hansen" else "high-confidence alert pixel(s)"
     if recent_hi > 0:
-        reasons.append(f"{recent_hi:.0f} high-confidence alert pixel(s) in the last 2 weeks")
+        reasons.append(f"{recent_hi:.0f} {what} in the last 2 {u}s")
+    elif recent_all > 0 and sc.spec.kind == "hansen":
+        reasons.append(f"{recent_all:.0f} forest-loss pixel(s) in the last 4 years")
     elif recent_all > 0:
-        reasons.append(f"{recent_all:.0f} alert pixel(s) in the last 4 weeks, mostly low confidence")
+        reasons.append(f"{recent_all:.0f} alert pixel(s) in the last 4 {u}s, mostly low confidence")
     else:
-        reasons.append("no alerts in this cell in the last 4 weeks")
+        reasons.append(f"no {'recorded loss' if sc.spec.kind == 'hansen' else 'alerts'} in this cell in the last 4 {u}s")
     if rel is not None:
         reasons.append(f"average alert reliability {rel:.2f} (fuzzy model)")
     if nb_level in ("some", "high"):
         reasons.append(f"{nb_level} alert activity in neighbouring cells, so offenders displaced from nearby may move here")
     if pred.recent_history[cell]:
-        reasons.append("this cell had alerts earlier in the last 6 months")
+        reasons.append(f"this cell had {'loss' if sc.spec.kind == 'hansen' else 'alerts'} earlier in the last {sc.cfg.model.history_window} {u}s")
 
     if selected and plan == "topk":
-        head = f"Selected for patrol this week: one of the {sc.spec.K} highest-risk reachable cells."
+        head = f"Selected for patrol this {u}: one of the {sc.spec.K} highest-risk reachable cells."
     elif selected:
-        head = f"Selected for patrol this week (coverage probability {x:.0%})."
+        head = f"Selected for patrol this {u} (coverage probability {x:.0%})."
     elif x > 0:
-        head = f"In the randomised plan with probability {x:.0%}, but not drawn this week."
+        head = f"In the randomised plan with probability {x:.0%}, but not drawn this {u}."
     else:
-        head = "Not in this week's patrol plan."
+        head = f"Not in this {u}'s patrol plan."
     why_random = (
         "Coverage is randomised on purpose (Stackelberg strategy): offenders who watch the rangers cannot predict which cells are patrolled."
         if 0 < x < 1
@@ -405,7 +453,7 @@ def what_if_displacement(sc: Scenario, week: int, horizon: int = 4, n_sources: i
     recent = obs.raw_H[:, -2:].sum(1)
     sources = [int(c) for c in np.argsort(-recent)[:n_sources] if recent[c] > 0]
     if not sources:
-        return {"week": week, "moves": [], "weeks": [], "message": "No active cells to displace this week."}
+        return {"week": week, "moves": [], "weeks": [], "message": f"No active cells to displace this {unit(sc)}."}
     forest = sc.ds.forest_frac if sc.ds.forest_frac is not None else np.ones(g.n_cells)
     moves = {}
     for s in sources:
@@ -432,7 +480,7 @@ def what_if_displacement(sc: Scenario, week: int, horizon: int = 4, n_sources: i
     for w in range(week + 1, min(week + 1 + horizon, sc.ds.n_weeks)):
         o2 = model2.observations(w)
         p2 = model2.predict(w)
-        ctx = Context(w, o2, p2, sc.model.hmm, sc.spec.K, sc.allowed, rng, sc.cfg.planner.penalty_ratio, sc.cfg.planner.strategic_weight)
+        ctx = Context(w, o2, p2, sc.model.hmm, sc.spec.K, sc.allowed, rng, sc.cfg.planner.penalty_ratio, sc.cfg.planner.strategic_weight, recent_weeks=sc.cfg.recent_window)
         x, _ = POLICIES["ALERT-GSG"](ctx)
         xb, _ = POLICIES["Recent alerts (4 wk)"](ctx)
         ours = sample_patrol(x, rng)
@@ -444,7 +492,7 @@ def what_if_displacement(sc: Scenario, week: int, horizon: int = 4, n_sources: i
         out_weeks.append(
             {
                 "week": w,
-                "date": sc.ds.week_dates()[w].strftime("%Y-%m-%d"),
+                "date": labels(sc)[w],
                 "ours": ours.tolist(),
                 "baseline": base.tolist(),
                 "displaced_alerts": float(yd.sum()),
@@ -455,9 +503,30 @@ def what_if_displacement(sc: Scenario, week: int, horizon: int = 4, n_sources: i
         )
     return {
         "week": week,
+        "unit": unit(sc),
         "moves": [{"from": int(s), "to": int(d), "from_ll": [float(lat[s]), float(lon[s])], "to_ll": [float(lat[d]), float(lon[d])]} for s, d in moves.items()],
         "weeks": out_weeks,
         "totals": tot,
+    }
+
+
+def method_payload() -> dict:
+    from dataclasses import asdict
+
+    from . import fuzzy
+    from .routing import RouteConfig
+
+    easy, real = scenario_config("easy"), scenario_config("realistic")
+    return {
+        "fuzzy_rules": fuzzy.explain_rules(),
+        "planner": asdict(real.planner),
+        "model": {k: v for k, v in asdict(real.model).items() if k != "seed"},
+        "routing": asdict(RouteConfig()),
+        "scenarios": {
+            "easy": {k: asdict(easy.sim)[k] for k in ("n_groups", "mobile_frac", "fa_hotspots", "false_alarm_rate", "pub_lag_days")},
+            "realistic": {k: asdict(real.sim)[k] for k in ("n_groups", "mobile_frac", "fa_hotspots", "false_alarm_rate", "pub_lag_days")},
+        },
+        "train_weeks": real.train_weeks,
     }
 
 
