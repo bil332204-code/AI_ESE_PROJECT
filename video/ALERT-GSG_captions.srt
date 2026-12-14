@@ -1,0 +1,203 @@
+1
+00:00:00,500 --> 00:00:06,460
+Assalam-o-Alaikum. Satellites now scan every forest on Earth, every week,
+
+2
+00:00:06,460 --> 00:00:12,420
+including the Galiyat and Hazara forests of Pakistan. When trees are cut,
+
+3
+00:00:12,420 --> 00:00:18,380
+an alert appears. I'm Bilal Ahmed, and with Hamza Irfan and Riyan Khalid,
+
+4
+00:00:18,380 --> 00:00:24,340
+this is ALERT-GSG: patrolling without patrol data. Our question: with only
+
+5
+00:00:24,340 --> 00:00:30,300
+a few rangers, where should they go next week?
+
+6
+00:00:30,800 --> 00:00:35,680
+I'm Hamza. The standard AI tool for this, the Green Security Game, learns
+
+7
+00:00:35,680 --> 00:00:40,560
+from years of ranger patrol records, and most forest departments in Pakistan
+
+8
+00:00:40,560 --> 00:00:45,440
+don't have them. What they do have is free satellite alerts. But alerts
+
+9
+00:00:45,440 --> 00:00:50,320
+are noisy, they arrive late, and they only show the past. So our idea: treat
+
+10
+00:00:50,320 --> 00:00:55,200
+alerts as noisy, delayed glimpses of what offenders are really doing.
+
+11
+00:00:55,700 --> 00:01:01,763
+I'm Riyan. For every one-kilometre cell we use a hidden Markov model with
+
+12
+00:01:01,763 --> 00:01:07,825
+three hidden states: dormant, displaced and active. We never see the state,
+
+13
+00:01:07,825 --> 00:01:13,888
+only the alerts. Each week the model updates its belief. A single low-confidence
+
+14
+00:01:13,888 --> 00:01:19,950
+alert barely changes it, because isolated alerts are often noise. A cluster
+
+15
+00:01:19,950 --> 00:01:26,013
+of high-confidence alerts does. The model is also coupled to neighbouring
+
+16
+00:01:26,013 --> 00:01:32,075
+cells: when rangers disturb a site, logging often moves next door, so risk
+
+17
+00:01:32,075 --> 00:01:38,138
+rises next to busy areas. And because alerts are published late, an empty
+
+18
+00:01:38,138 --> 00:01:44,200
+recent week counts as weak evidence, not proof that nothing happened.
+
+19
+00:01:44,700 --> 00:01:49,960
+Here is the whole pipeline. A fuzzy system weighs how reliable each alert
+
+20
+00:01:49,960 --> 00:01:55,220
+is, the hidden Markov model turns alerts into risk, and a Stackelberg linear
+
+21
+00:01:55,220 --> 00:02:00,480
+program allocates patrols. A constraint solver checks that rangers can actually
+
+22
+00:02:00,480 --> 00:02:05,740
+walk the plan, a genetic algorithm orders the visits, and every cell gets
+
+23
+00:02:05,740 --> 00:02:11,000
+a plain-language explanation.
+
+24
+00:02:11,500 --> 00:02:16,217
+Here the model's risk for next week becomes a landscape: the higher the
+
+25
+00:02:16,217 --> 00:02:20,933
+hill, the more likely logging is. We patrol the six highest cells. We also
+
+26
+00:02:20,933 --> 00:02:25,650
+tested randomised Stackelberg patrols, which game theory recommends, but
+
+27
+00:02:25,650 --> 00:02:30,367
+they did not prevent more logging, so our default is risk-ranked. Then the
+
+28
+00:02:30,367 --> 00:02:35,083
+constraint solver assigns cells to ranger teams within eight-hour shifts,
+
+29
+00:02:35,083 --> 00:02:39,800
+and the genetic algorithm orders each route. All 416 weekly plans were feasible.
+
+30
+00:02:44,800 --> 00:02:51,025
+How did we test fairly? Settings were chosen on ten simulated worlds, checked
+
+31
+00:02:51,025 --> 00:02:57,250
+on ten more, and the final numbers come from ten worlds we had never touched.
+
+32
+00:02:57,250 --> 00:03:03,475
+Every method sees only alerts published before each decision, and is scored
+
+33
+00:03:03,475 --> 00:03:09,700
+on the week after.
+
+34
+00:03:10,200 --> 00:03:16,980
+This is the real output of our model over twelve weeks of the realistic
+
+35
+00:03:16,980 --> 00:03:23,760
+simulated world. Yellow dots are alerts, pink is the predicted risk, and
+
+36
+00:03:23,760 --> 00:03:30,540
+blue squares are that week's patrols. The red rings, which the model never
+
+37
+00:03:30,540 --> 00:03:37,320
+sees, show where logging really happened. Watch the patrols follow the activity
+
+38
+00:03:37,320 --> 00:03:44,100
+as it moves, while lone false alarms are ignored.
+
+39
+00:03:44,600 --> 00:03:49,433
+In the realistic simulated world, ALERT-GSG covers forty percent of next
+
+40
+00:03:49,433 --> 00:03:54,267
+week's alerts with only six cells, more than every baseline, in all ten
+
+41
+00:03:54,267 --> 00:03:59,100
+test worlds, and its risk estimates are far better calibrated. On real forest
+
+42
+00:03:59,100 --> 00:04:03,933
+loss in Hazara from 2009 to 2024, it is again the best, though only one
+
+43
+00:04:03,933 --> 00:04:08,767
+and a half points ahead of the recent-loss rule, which is within noise.
+
+44
+00:04:08,767 --> 00:04:13,600
+In Diamer it fails: loss there is tiny and keeps returning to the same few
+
+45
+00:04:13,600 --> 00:04:18,433
+cells, so a simple hotspot rule wins. Two more honest findings: when offenders
+
+46
+00:04:18,433 --> 00:04:23,267
+react to patrols we tie the best simple rule, and randomised patrols did
+
+47
+00:04:23,267 --> 00:04:28,100
+not help.
+
+48
+00:04:28,600 --> 00:04:34,100
+So, free satellite data can stand in for missing patrol records, and a hidden-state
+
+49
+00:04:34,100 --> 00:04:39,600
+model beats simple alert counts. Our limits: the real data is yearly, and
+
+50
+00:04:39,600 --> 00:04:45,100
+covering alerts is only a proxy for stopping logging. Everything is open
+
+51
+00:04:45,100 --> 00:04:50,600
+source on GitHub. Thank you.

@@ -1,7 +1,7 @@
 """ALERT-GSG web API (FastAPI) + static frontend.
 
 Run from the repository root:
-    uvicorn backend.app:app --port 8000
+    python -m uvicorn backend.app:app --port 8000
 then open http://localhost:8000
 
 API (JSON)
