@@ -5,7 +5,7 @@
 **Team:** Bilal Ahmed (573512) · Hamza Irfan (553587) · Riyan Khalid (559090)
 **Course:** Artificial Intelligence · **Instructor:** Dr. Sohail Iqbal · December 2026
 **Live demo:** https://alert-gsg.onrender.com (free hosting: the first visit after a quiet period takes about a minute to wake up)
-**Video:** _YouTube link: add after upload_ · **Repository:** https://github.com/bil332204-code/AI_ESE_PROJECT
+**Video:** https://youtu.be/YZkEvYEoDm0 · **Repository:** https://github.com/bil332204-code/AI_ESE_PROJECT
 
 ALERT-GSG turns free satellite deforestation alerts into a weekly forest-patrol plan, **without any historical ranger patrol records**. It treats alerts as noisy, delayed observations of hidden offender activity (a hidden Markov model), plans patrols with a Stackelberg security-game LP, checks the plan is walkable with a constraint-satisfaction solver, optimises routes with a genetic algorithm, and explains every decision in a web dashboard.
 
