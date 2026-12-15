@@ -2,12 +2,14 @@
 animations, with chapter titles, colour matching, AI-content labels,
 cross-fades, soft ambient sound and an end-credits card. Needs ffmpeg.
 
-    python video/build_final.py GEMINI_DIR ANIM_DIR OUT.mp4 [--demo DEMO.mp4]
+    python video/build_final.py GEMINI_DIR ANIM_DIR OUT.mp4 [--demo DEMO.mp4] [--short]
 
 GEMINI_DIR: g0.mp4 (drone), g1.mp4 (logging), g4.mp4 (satellite),
             g6.mp4 (rangers), g7.mp4 (cleared hillside), g8.mp4 (sunrise/sapling)
 ANIM_DIR:   01_Intro_3D.mp4 ... 10_Conclusion_3D.mp4
 Without --demo a short "Live demo" card marks where the screen recording goes.
+--short makes a ~5 minute cut: live-action clips 1.25x, animations 1.5x,
+and the fair-test and model-in-action animations left out.
 """
 
 from __future__ import annotations
@@ -58,17 +60,22 @@ def center_line(text: str, size: int, y: str, start: float, dur: float, font: st
     return f"drawtext=fontfile={font}:textfile={txt(text)}:fontcolor={color}:fontsize={size}:x=(w-text_w)/2:y={y}:shadowcolor=black@0.7:shadowx=3:shadowy=3:alpha='{a}'"
 
 
+SPEED = {"gemini": 1.0, "anim": 1.0}
+
+
 def gemini_seg(src: Path, ss: float, dur: float, overlay: str, out: Path, has_audio: bool, gain_db: float = 8.0):
-    vf = f"scale={W}:{H}:flags=lanczos,fps={FPS},{GRADE},{overlay},format=yuv420p,setsar=1"
+    sp = SPEED["gemini"]
+    vf = f"setpts=PTS/{sp},scale={W}:{H}:flags=lanczos,fps={FPS},{GRADE},{overlay},format=yuv420p,setsar=1"
     if has_audio:
-        af = f"volume={gain_db}dB,afade=t=in:d=0.6,afade=t=out:st={dur - 0.8}:d=0.8,aresample=48000,aformat=channel_layouts=stereo"
-        run(["ffmpeg", "-y", "-loglevel", "error", "-ss", str(ss), "-t", str(dur), "-i", str(src), "-vf", vf, "-af", af, "-c:v", "libx264", "-crf", "17", "-c:a", "aac", "-b:a", "192k", str(out)])
+        af = f"atempo={sp},volume={gain_db}dB,afade=t=in:d=0.6,afade=t=out:st={dur - 0.8}:d=0.8,aresample=48000,aformat=channel_layouts=stereo"
+        run(["ffmpeg", "-y", "-loglevel", "error", "-ss", str(ss), "-t", str(dur * sp), "-i", str(src), "-t", str(dur), "-vf", vf, "-af", af, "-c:v", "libx264", "-crf", "17", "-c:a", "aac", "-b:a", "192k", str(out)])
     else:
-        run(["ffmpeg", "-y", "-loglevel", "error", "-ss", str(ss), "-t", str(dur), "-i", str(src), "-f", "lavfi", "-t", str(dur), "-i", "anullsrc=r=48000:cl=stereo", "-vf", vf, "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-crf", "17", "-c:a", "aac", "-b:a", "192k", "-shortest", str(out)])
+        run(["ffmpeg", "-y", "-loglevel", "error", "-ss", str(ss), "-t", str(dur * sp), "-i", str(src), "-f", "lavfi", "-t", str(dur), "-i", "anullsrc=r=48000:cl=stereo", "-vf", vf, "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-crf", "17", "-c:a", "aac", "-b:a", "192k", "-shortest", str(out)])
 
 
-def anim_seg(src: Path, out: Path):
-    run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(src), "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo", "-vf", f"scale={W}:{H},fps={FPS},format=yuv420p,setsar=1", "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-crf", "17", "-c:a", "aac", "-b:a", "192k", "-shortest", str(out)])
+def anim_seg(src: Path, out: Path, speed: float | None = None):
+    sp = SPEED["anim"] if speed is None else speed
+    run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(src), "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo", "-vf", f"setpts=PTS/{sp},scale={W}:{H},fps={FPS},format=yuv420p,setsar=1", "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-crf", "17", "-c:a", "aac", "-b:a", "192k", "-shortest", str(out)])
 
 
 def card_seg(dur: float, overlay: str, out: Path):
@@ -86,7 +93,10 @@ def main():
     ap.add_argument("anim_dir")
     ap.add_argument("out")
     ap.add_argument("--demo")
+    ap.add_argument("--short", action="store_true", help="~5 minute cut")
     a = ap.parse_args()
+    if a.short:
+        SPEED.update(gemini=1.25, anim=1.5)
     G, A = Path(a.gemini_dir), Path(a.anim_dir)
     anim = {p.name[:2]: p for p in A.glob("[0-9][0-9]_*.mp4")}
     segs: list[Path] = []
@@ -96,42 +106,44 @@ def main():
         segs.append(p)
         return p
 
+    k = 0.8 if a.short else 1.0  # shorter live-action shots in the short cut
     # 1 · opening drone shot with the hook line
-    d = 6.0
+    d = 6.0 * k
     gemini_seg(G / "g0.mp4", 0.3, d, ",".join([ai_label(d), center_line("Every week, satellites watch the world's forests.", 62, "h*0.76", 1.0, d)]), seg("open"), True)
     # 2 · satellite
-    d = 5.0
+    d = 5.0 * k
     gemini_seg(G / "g4.mp4", 2.0, d, ",".join([ai_label(d), center_line("Can they tell rangers where to go next?", 54, "h*0.78", 0.8, d)]), seg("sat"), True)
     anim_seg(anim["01"], seg("a01"))
     # chapter 1 · the problem
-    d = 5.5
+    d = 5.5 * k
     gemini_seg(G / "g1.mp4", 1.0, d, ",".join([ai_label(d), chapter(1, "The problem", d)]), seg("ch1"), True)
     anim_seg(anim["02"], seg("a02"))
     # chapter 2 · approach: the HMM and the pipeline (title card over the opening forest, later part)
-    d = 4.5
+    d = 4.5 * k
     gemini_seg(G / "g0.mp4", 5.3, d, ",".join([ai_label(d), chapter(2, "Our approach", d)]), seg("ch2"), True)
     anim_seg(anim["03"], seg("a03"))
     anim_seg(anim["04"], seg("a04"))
     # chapter 3 · planning
-    d = 5.5
+    d = 5.5 * k
     gemini_seg(G / "g6.mp4", 1.0, d, ",".join([ai_label(d), chapter(3, "Planning the patrols", d)]), seg("ch3"), True)
     anim_seg(anim["05"], seg("a05"))
     # chapter 4 · live demo
     if a.demo:
         d = 3.0
         card_seg(d, chapter(4, "Live demo", d), seg("ch4"))
-        anim_seg(Path(a.demo), seg("demo"))
+        anim_seg(Path(a.demo), seg("demo"), speed=1.0)
     else:
         d = 4.0
         card_seg(d, ",".join([chapter(4, "Live demo", d), center_line("Insert your screen recording here (about 2 minutes)", 40, "h*0.40", 0.6, d, SANS, "0xFFD34D")]), seg("ch4"))
     # chapter 5 · results
-    d = 5.5
+    d = 5.5 * k
     gemini_seg(G / "g7.mp4", 0.4, d, ",".join([ai_label(d), chapter(5, "Results", d)]), seg("ch5"), True)
-    anim_seg(anim["07"], seg("a07"))
-    anim_seg(anim["08"], seg("a08"))
+    if not a.short:
+        anim_seg(anim["07"], seg("a07"))
+        anim_seg(anim["08"], seg("a08"))
     anim_seg(anim["09"], seg("a09"))
     # chapter 6 · what we learned (sunrise)
-    d = 6.0
+    d = 6.0 * k
     gemini_seg(G / "g8.mp4", 0.0, d, ",".join([ai_label(d), chapter(6, "What we learned", d)]), seg("ch6"), False)
     anim_seg(anim["10"], seg("a10"))
     # end credits over the sapling / misty forest
